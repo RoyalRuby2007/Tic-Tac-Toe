@@ -7,21 +7,21 @@ MoveT = TypeVar("MoveT")
 
 
 class GameState(Protocol[MoveT]):
-    """Giao dien ma agent dung de doc va mo rong mot trang thai."""
+    """Giao dien chung de agent doc va mo rong trang thai tro choi."""
 
     @property
     def current_player(self) -> int:
-        """Nguoi sap di tai trang thai hien tai."""
+        """Tra ve nguoi sap di."""
         ...
 
     def legal_moves(self) -> list[MoveT]:
-        """Tra ve cac nuoc hop le. Van da ket thuc tra danh sach rong."""
+        """Tra ve cac nuoc hop le, hoac danh sach rong neu van da ket thuc."""
         ...
 
     def play(self, move: MoveT) -> GameState[MoveT]:
-        """Tao trang thai moi sau nuoc di, giu nguyen trang thai hien tai."""
+        """Tra ve trang thai moi sau nuoc di va giu nguyen trang thai hien tai."""
         ...
 
     def outcome(self) -> int | None:
-        """Tra nguoi thang, 0 neu hoa, hoac None neu con choi."""
+        """Tra ve nguoi thang, 0 neu hoa, hoac None neu van con tiep dien."""
         ...

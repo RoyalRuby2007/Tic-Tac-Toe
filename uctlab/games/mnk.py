@@ -5,7 +5,7 @@ from operator import index
 import numpy as np
 
 from .base import GameState
-from .mnk_kernels import is_winning_move
+from .mnk_kernels import evaluate_board, is_winning_move
 
 
 Move = tuple[int, int]
@@ -17,7 +17,7 @@ DRAW = 0
 
 
 class MNKState(GameState[Move]):
-    """Trang thai ban m hang, n cot, can k quan lien tiep de thang."""
+    """Ban m hang, n cot, can it nhat k quan lien tiep de thang."""
 
     __slots__ = ("_board", "_k", "_player", "_remaining", "_result")
 
@@ -53,17 +53,27 @@ class MNKState(GameState[Move]):
 
     @property
     def board(self) -> np.ndarray:
-        """Tra ban sao ban co de agent co the doc hoac cham diem."""
+        """Tra ve ban sao ban co de ben goi co the doc hoac dung lam dac trung."""
         return self._board.copy()
 
     def outcome(self) -> int | None:
+        """Tra ve X, O, DRAW hoac None neu van con tiep dien."""
         return self._result
+
+    def evaluate(self, player: int = X) -> float:
+        """Cham diem theo goc nhin player. Diem cao co loi cho player."""
+        if player not in (X, O):
+            raise ValueError("player phai la X (1) hoac O (-1).")
+
+        if self._result is not None:
+            return float(self._result * player)
+
+        return player * evaluate_board(self._board, self._k)
 
     def legal_moves(self) -> list[Move]:
         if self._result is not None:
             return []
 
-        # Lay chi so phang cua cac o trong theo thu tu tu tren xuong.
         empty_indices = np.flatnonzero(self._board == EMPTY)
         cols = self.n
         return [divmod(cell, cols) for cell in empty_indices.tolist()]
@@ -74,6 +84,7 @@ class MNKState(GameState[Move]):
 
         raw_row, raw_col = move
         row, col = index(raw_row), index(raw_col)
+
         if not (0 <= row < self.m and 0 <= col < self.n):
             raise ValueError(f"Nuoc {move} nam ngoai ban.")
         if self._board[row, col] != EMPTY:
@@ -89,7 +100,6 @@ class MNKState(GameState[Move]):
         elif remaining == 0:
             result = DRAW
 
-        # Tao ban con tu mang da co, tranh cap phat them ban trong.
         child = MNKState.__new__(MNKState)
         child._board = next_board
         child._k = self._k

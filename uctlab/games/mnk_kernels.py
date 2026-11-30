@@ -8,7 +8,7 @@ DIRECTIONS = ((0, 1), (1, 0), (1, 1), (1, -1))
 
 @njit(cache=True)
 def seed_numba(seed):
-    """Khoi tao bo sinh so ngau nhien cua Numba. Goi ham nay trong `__init__` cua MNKState."""
+    """Dat hat giong cho bo sinh so ngau nhien ben trong Numba."""
     np.random.seed(seed)
 
 @njit(cache=True)

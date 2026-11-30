@@ -49,6 +49,11 @@ class MNKState(GameState):
         return self._k
 
     @property
+    def history(self) -> list[int]:
+        """Cac nuoc da di theo thu tu (doc thoi, dung sua)."""
+        return self._history
+
+    @property
     def board(self) -> np.ndarray:
         """Tra ve ban sao ban co de ben goi co the doc hoac dung lam dac trung."""
         return self._board.copy()

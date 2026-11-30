@@ -12,7 +12,7 @@ from numba import njit
 
 from ..games.mnk_kernels import is_winning_move, rollout_random, seed_numba
 from .base import Agent
-
+from .mcts import DEFAULTS, pick
 
 ONGOING = -1  # trong mang `result`: van o nut nay chua ket thuc
 
@@ -168,15 +168,28 @@ class Root:
     def __init__(self, N, children):
         self.N, self.children = N, children
 
-
+# Ban Numba moi co cac lua chon nay (cung ten voi mcts.py). Muon them
+# bien the thi phai sua trong ham search (@njit), khong chi them mot dong.
+FAST_FORMULAS = ("ucb1",)
+FAST_ROLLOUTS = ("random",)
+FAST_FINALS = ("max_n", "max_wn")
+FAST_SOLVERS = (False,)
 class FastMCTSAgent(Agent):
-    def __init__(self, iterations=1000, c=1.4, seed=None):
+    def __init__(self, iterations=1000, c=1.4, seed=None, *, formula="ucb1", rollout="random", final="max_n", solver=False):
         super().__init__()
         self.iterations = iterations
         self.c = c
         self.seed = seed
         self.calls = 0
-        self.name = f"FastMCTS(it={iterations},c={c})"
+        pick(FAST_FORMULAS, "formula", formula)
+        pick(FAST_ROLLOUTS, "rollout", rollout)
+        self.final = pick(FAST_FINALS, "final", final)
+        pick(FAST_SOLVERS, "solver", solver)
+        self.options = {"formula": formula, "rollout": rollout,
+                        "final": final, "solver": solver}
+        extra = "".join(f",{k}={v}" for k, v in self.options.items()
+                        if v != DEFAULTS[k])
+        self.name = f"FastMCTS(it={iterations},c={c}{extra})"
         self.root = None
 
     def reset(self):
@@ -193,7 +206,10 @@ class FastMCTSAgent(Agent):
 
         moves, visits, wins = search(state.board, state.k, state.player,
                                      self.iterations, float(self.c))
-        best = int(moves[np.argmax(visits)])  # N lon nhat, hoa thi con som nhat
+        if self.final == "max_n":
+            best = int(moves[np.argmax(visits)])  # N lon nhat, hoa thi con som nhat
+        else:
+            best = int(moves[np.argmax(wins / visits)])  # W/N lon nhat (E5)
 
         kids = [Child(int(m), int(n), float(w))
                 for m, n, w in zip(moves, visits, wins)]

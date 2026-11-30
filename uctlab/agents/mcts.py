@@ -10,6 +10,17 @@ Quy ước quan trọng nhất: W của một nút tính theo góc nhìn của `
 tức người VỪA ĐI nước dẫn tới nút đó. Nhờ vậy ở mọi tầng, nút cha chỉ cần
 chọn con có điểm cao nhất (không phải đổi dấu).
 Phần thưởng: thắng = 1, hoà = 0.5, thua = 0.
+
+THAM SỐ MỞ RỘNG (issue #7) - chuẩn bị cho các thí nghiệm Sprint 2:
+    formula  công thức chọn con ở bước Selection    hiện có: "ucb1"
+    rollout  cách chơi ở bước Simulation             hiện có: "random"
+    final    cách chọn nước cuối cùng                hiện có: "max_n", "max_wn" (E5)
+    solver   MCTS-Solver (đánh dấu nút đã chắc thắng/thua)   hiện chỉ có False
+Mỗi lựa chọn là một mục trong từ điển FORMULAS / ROLLOUTS / FINALS bên dưới.
+Thêm biến thể mới (bỏ căn, bỏ ln, PUCT, rollout heuristic, ...) = viết thêm
+một hàm và thêm một dòng vào từ điển; không phải sửa thân select_move.
+Mặc định (ucb1, random, max_n, False) chạy Y HỆT bản trước #7: cùng seed ra
+cùng cây, cùng nước.
 """
 import math
 import random
@@ -34,7 +45,53 @@ class Node:
     def uct(self, c):
         """W/N + c * sqrt(ln N_parent / N).  Chỉ gọi khi self.N > 0."""
         # TODO(1): viết đúng công thức trong đề, 1 dòng.
-        return self.W / self.N + c * math.sqrt(math.log(self.parent.N) / self.N)
+        return ucb1(self.W, self.N, self.parent.N, c)
+
+
+# ---------------------------------------------------------- 1. formula
+def ucb1(W, N, N_parent, c):
+    """UCB1 áp cho cây (UCT):  W/N + c * sqrt(ln N_parent / N)."""
+    return W / N + c * math.sqrt(math.log(N_parent) / N)
+
+
+FORMULAS = {"ucb1": ucb1}
+
+
+# ---------------------------------------------------------- 2. rollout
+def random_rollout(state, rng):
+    """Hai bên đi ngẫu nhiên tới hết ván (sửa `state` tại chỗ).
+    Trả về người thắng: DRAW, 1 hoặc 2."""
+    while state.result() == ONGOING:
+        state.play(rng.choice(state.legal_moves()))
+    return state.result()
+
+
+ROLLOUTS = {"random": random_rollout}
+
+
+# ------------------------------------------------------------ 3. final
+def max_n(child):
+    """Nước được thăm nhiều nhất (mặc định, khuyên dùng)."""
+    return child.N
+
+
+def max_wn(child):
+    """Nước có tỉ lệ thắng W/N cao nhất (để so sánh trong E5)."""
+    return child.W / child.N
+
+
+FINALS = {"max_n": max_n, "max_wn": max_wn}
+
+
+# ----------------------------------------------------------- 4. solver
+SOLVERS = (False,)      # True (MCTS-Solver) sẽ thêm ở Sprint 2
+
+
+def pick(table, kind, value):
+    """Tra `value` trong `table`; sai tên thì báo lỗi kèm các lựa chọn đúng."""
+    if value not in table:
+        raise ValueError(f"{kind}={value!r} không hợp lệ, chọn một trong {list(table)}")
+    return table[value] if isinstance(table, dict) else value
 
 
 def reward(winner, mover):
@@ -45,14 +102,25 @@ def reward(winner, mover):
         return 0.5
     return 1.0 if winner == mover else 0.0
 
+DEFAULTS = {"formula": "ucb1", "rollout": "random", "final": "max_n", "solver": False}
 
 class MCTSAgent(Agent):
-    def __init__(self, iterations=1000, c=1.4, seed=None):
+    def __init__(self, iterations=1000, c=1.4, seed=None, *, formula="ucb1", rollout="random", final="max_n", solver=False):
         super().__init__()
         self.iterations = iterations
         self.c = c
         self.rng = random.Random(seed)   # MỌI lựa chọn ngẫu nhiên đều dùng self.rng
-        self.name = f"MCTS(it={iterations},c={c})"
+        # Tra tên -> hàm ngay khi tạo agent: gõ sai tên là báo lỗi luôn,
+        # không phải đợi tới lúc chạy thí nghiệm.
+        self.formula = pick(FORMULAS, "formula", formula)
+        self.rollout = pick(ROLLOUTS, "rollout", rollout)
+        self.final = pick(FINALS, "final", final)
+        self.solver = pick(SOLVERS, "solver", solver)
+        self.options = {"formula": formula, "rollout": rollout,
+                        "final": final, "solver": solver}
+        extra = "".join(f",{k}={v}" for k, v in self.options.items()
+                        if v != DEFAULTS[k])
+        self.name = f"MCTS(it={iterations},c={c}{extra})"
         self.root = None                 # giữ lại cây sau mỗi lần tìm (để test, E4)
 
     def select_move(self, state):
@@ -70,7 +138,9 @@ class MCTSAgent(Agent):
             # TODO(4): khi nút đã mở rộng hết (không còn untried) VÀ có con:
             #          chọn con có uct(self.c) lớn nhất, rồi s.play(con.move)
             while not node.untried and node.children:
-                node = max(node.children, key=lambda ch: ch.uct(self.c))
+                parent = node
+                node = max(parent.children,
+                       key=lambda ch: self.formula(ch.W, ch.N, parent.N, self.c))
                 s.play(node.move)
             # --- 2. Expansion ------------------------------------------------
             # TODO(5): nếu node còn untried:
@@ -90,9 +160,7 @@ class MCTSAgent(Agent):
 
             # --- 3. Simulation -----------------------------------------------
             # TODO(6): trong khi s.result() == ONGOING: đi 1 nước ngẫu nhiên
-            while s.result() == ONGOING:
-                s.play(self.rng.choice(s.legal_moves()))
-            winner = s.result()   # DRAW, 1 hoặc 2
+            winner = self.rollout(s, self.rng) # DRAW, 1 hoặc 2
 
             # --- 4. Backpropagation ------------------------------------------
             # TODO(7): đi ngược từ node lên gốc (tới khi node is None):
@@ -105,7 +173,7 @@ class MCTSAgent(Agent):
         self.root = root
         # Chọn nước cuối cùng theo N LỚN NHẤT (không phải W/N) - xem E5.
         # TODO(8): best = con của root có N lớn nhất
-        best = max(root.children, key=lambda ch: ch.N)
+        best = max(root.children, key=self.final)
         self.info = {"iterations": self.iterations,
                      "time": time.perf_counter() - t0,
                      "root": self.root_stats(state)}

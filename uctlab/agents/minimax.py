@@ -38,6 +38,135 @@ QUY ƯỚC (docs/CONVENTIONS.md)
       undo() tương ứng, nên state sau khi tìm y hệt lúc trước.
     - reset() được Arena gọi đầu mỗi ván: Alpha-Beta xoá bảng chuyển vị.
     - self.info sau mỗi lượt: {"time", "nodes", "value", "depth", ...}
+
+=============================================================================
+ GHI CHÚ: BẢN CHẤT CỦA MINIMAX, ALPHA-BETA VÀ MCTS (so sánh cả 3)
+=============================================================================
+Cả ba cùng trả lời MỘT câu hỏi: "Ở thế cờ này, nước nào tốt nhất?"
+Cả ba cùng nhìn trò chơi như một CÂY: gốc = thế cờ hiện tại, mỗi cạnh = một
+nước đi, mỗi nút con = thế cờ sau nước đó. Khác nhau ở CÁCH ĐI TRÊN CÂY:
+
+    Minimax     xét HẾT mọi nhánh                      -> đúng, nhưng chậm
+    Alpha-Beta  xét hết NHỮNG NHÁNH CÓ THỂ ẢNH HƯỞNG   -> đúng y hệt, nhanh hơn
+    MCTS        THỬ NHIỀU, dồn sức vào nhánh hứa hẹn   -> gần đúng, chạy được
+                                                          trên cây khổng lồ
+
+-----------------------------------------------------------------------------
+1) MINIMAX: "suy luận chắc chắn", giả sử đối thủ hoàn hảo      (_minimax)
+-----------------------------------------------------------------------------
+  - Đi xuống MỌI nhánh tới lá (hết ván, hoặc hết độ sâu `depth`).
+  - Ở lá lấy điểm thật (terminal_score) hoặc điểm ước lượng (evaluate()).
+  - Đi ngược lên: tầng của mình lấy MAX, tầng đối thủ lấy MIN.
+  - Kết quả là điểm CHÍNH XÁC của thế cờ.
+  Hình dung: một người cẩn thận tự hỏi "nếu tôi đi đây, đối thủ đáp TỐT NHẤT
+  thì sao?" cho TỪNG nước, không bỏ sót nước nào.
+  Vấn đề: số nút bùng nổ theo độ sâu, khoảng b^d (b = số nước mỗi lượt,
+  d = độ sâu). Bàn 3x3 trống đã là 549.945 nút.
+
+-----------------------------------------------------------------------------
+2) ALPHA-BETA: Minimax + "bỏ qua những gì chắc chắn không được chọn"
+                                                     (AlphaBetaAgent._alphabeta)
+-----------------------------------------------------------------------------
+  NÂNG CẤP 1 - CẮT TỈA. Mang theo hai con số khi đi xuống cây:
+      alpha = điểm MAX chắc chắn đạt được rồi (sàn)
+      beta  = điểm MIN chắc chắn ép xuống được rồi (trần)
+  Ví dụ (điểm theo góc nhìn MAX):
+      MAX (gốc)
+       ├─ nước A -> MIN xét các con: 3, 5          -> MIN chọn 3.  alpha = 3
+       └─ nước B -> MIN xét con đầu tiên: 1        -> MIN sẽ chọn <= 1
+                    Mà MAX đã có A được 3 > 1 -> MAX không bao giờ chọn B
+                    -> BỎ các con còn lại của B (đó là "cắt": alpha >= beta)
+  Quan trọng: kết quả GIỐNG HỆT Minimax (cùng điểm), vì chỉ bỏ những nhánh
+  không thể làm thay đổi quyết định. (test_minimax.py kiểm tra điều này.)
+
+  NÂNG CẤP 2 - SẮP XẾP NƯỚC (_ordered_moves). Cắt được nhiều hay ít phụ thuộc
+  thứ tự thử: nếu nước TỐT NHẤT được thử ĐẦU TIÊN thì alpha/beta "chặt" ngay từ
+  đầu và các nước sau bị cắt sớm. Trường hợp lý tưởng số nút còn khoảng
+  b^(d/2) thay vì b^d, tức với cùng thời gian nhìn sâu được GẤP ĐÔI.
+  Thứ tự ở đây: nước tốt nhất lần trước (từ bảng) > nước thắng ngay > gần tâm.
+
+  NÂNG CẤP 3 - BẢNG CHUYỂN VỊ (self.tt). Cùng một thế cờ có thể tới bằng
+  nhiều thứ tự nước (X:0, O:4, X:8 và X:8, O:4, X:0 ra cùng một bàn). Bảng
+  nhớ điểm của thế cờ đã tính -> gặp lại thì dùng luôn. Vì có cắt tỉa nên
+  điểm lưu có thể chỉ là cận (LOWER/UPPER) chứ không phải điểm chính xác.
+
+  Đo thật trên bàn 3x3 trống (cả 5 cấu hình đều ra điểm 0 = hoà):
+      Minimax thuần                     549.945 nút   ~1,05 s
+      Alpha-Beta (chỉ cắt tỉa)           20.865 nút   ~0,04 s   (ít hơn ~26 lần)
+      + sắp xếp nước                      4.784 nút
+      + bảng chuyển vị                    5.504 nút
+      + cả hai                            1.910 nút   ~0,01 s   (ít hơn ~288 lần)
+
+-----------------------------------------------------------------------------
+3) MCTS / UCT: "thống kê từ kinh nghiệm"                (uctlab/agents/mcts.py)
+-----------------------------------------------------------------------------
+  Không duyệt hết cây. Mỗi vòng (iteration) gồm 4 bước:
+    1. Selection      từ gốc đi xuống ĐÚNG MỘT đường, mỗi tầng chọn con có UCT
+                      lớn nhất:   W/N  +  c * sqrt(ln N_cha / N)
+                                  ^^^      ^^^^^^^^^^^^^^^^^^^^^^
+                                khai thác       khám phá
+                      (nước đang thắng nhiều -> thử tiếp;
+                       nước ít được thử -> cho thêm cơ hội)
+    2. Expansion      mọc thêm MỘT nút con -> cây lớn dần, lệch về nhánh tốt
+    3. Simulation     từ nút mới chơi NGẪU NHIÊN tới hết ván
+    4. Backpropagation cộng N += 1, W += phần thưởng dọc đường về gốc
+  W/N = tỉ lệ thắng ƯỚC LƯỢNG. Cuối cùng chọn nước có N lớn nhất.
+  Hình dung: chơi thử hàng nghìn ván nhanh, ghi sổ nước nào hay thắng, rồi tập
+  trung thử kỹ những nước đó. Càng nhiều vòng càng chính xác.
+
+  MCTS VẪN "NGẦM" LÀM MINIMAX: W tính theo góc nhìn người VỪA ĐI, nên ở mỗi
+  tầng UCT chọn con có lợi nhất cho người đang đến lượt ở tầng đó: tầng mình
+  chọn nước tốt cho mình, tầng đối thủ chọn nước tốt cho đối thủ (= tệ nhất
+  cho mình). Đó chính là MAX/MIN xen kẽ, chỉ dùng TỈ LỆ THẮNG thay cho điểm
+  chính xác. Chạy vô hạn vòng thì UCT hội tụ về đúng nước của Minimax.
+
+-----------------------------------------------------------------------------
+4) BẢNG SO SÁNH
+-----------------------------------------------------------------------------
+                    Minimax           Alpha-Beta           MCTS / UCT
+  ----------------- ----------------- -------------------- --------------------
+  Duyệt cây         mọi nhánh         mọi nhánh CÓ ÍCH     1 đường mỗi vòng,
+                                      (bỏ nhánh vô ích)    lệch về nhánh tốt
+  Kết quả           chính xác         chính xác (= Minimax) gần đúng, tốt dần
+                                                           theo số vòng
+  Số nút            ~ b^d             ~ b^(d/2) nếu sắp    = số vòng (tự chọn)
+                                      xếp nước tốt
+  Cần hàm lượng giá CẦN khi cắt độ    CẦN khi cắt độ sâu   KHÔNG, chỉ cần luật
+                    sâu                                    (rollout thay thế)
+  Dừng giữa chừng   không             không (trừ khi làm   được, lúc nào cũng
+                                      iterative deepening) có "nước tốt nhất"
+  Tất định?         có                có                   không (theo seed)
+  Bộ nhớ            nhỏ (chỉ đường    nhỏ + bảng chuyển vị lớn (lưu cả cây
+                    đang đi)                               đã mọc)
+  Hợp với           cây rất nhỏ       cây vừa, có hàm      cây khổng lồ, khó
+                    (3x3), để học     lượng giá tốt (cờ    viết hàm lượng giá
+                                      vua, cờ tướng)       (cờ vây, caro 15x15)
+  Điểm yếu          bùng nổ số nút    vẫn mũ theo độ sâu;  "bẫy": nước thua
+                                      phụ thuộc thứ tự     ngay mà rollout ngẫu
+                                      nước và evaluate()   nhiên hiếm gặp thì
+                                                           dễ bị bỏ sót
+  Trên 3x3          hoà, 549.945 nút  hoà, 1.910 nút       hoà nếu đủ vòng
+                                                           (~2000); ít vòng (50)
+                                                           thì có lúc thua
+
+-----------------------------------------------------------------------------
+5) TƯƠNG ỨNG GIỮA CODE (đọc song song file này và mcts.py)
+-----------------------------------------------------------------------------
+  Minimax (_minimax)        Alpha-Beta (_alphabeta)      MCTS (mcts.py)
+  ------------------------- ---------------------------- ----------------------
+  for mv in legal_moves():  for mv in _ordered_moves():  Selection: chỉ xuống
+    xuống MỌI con             xuống con, có thể `break`    con có UCT lớn nhất
+  (cây ngầm trong đệ quy)   (+ tra/lưu bảng self.tt)     Expansion: mỗi vòng
+                                                           thêm 1 nút vào cây
+  lá: terminal_score()      như Minimax                  Simulation: 1 ván
+      hoặc evaluate()                                      ngẫu nhiên thay cho
+                                                           evaluate()
+  return max(...)/min(...)  max/min + cập nhật alpha/beta Backpropagation:
+                                                           N += 1, W += reward
+  chọn nước điểm lớn nhất   như Minimax                  chọn nước N lớn nhất
+                                                           (W/N của nút ít thăm
+                                                           dễ cao do may mắn)
+  info["nodes"]             info["nodes"], ["tt_hits"]   info["iterations"]
 """
 import math
 import time

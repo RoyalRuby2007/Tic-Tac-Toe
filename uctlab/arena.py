@@ -99,6 +99,15 @@ def random_opening(make_game, plies, rng):
         if s.result() == ONGOING:
             return moves
 
+# ---------------------------------------------------- mô tả agent cho JSON
+def describe(make_agent):
+    """Ghi lại agent nào đã đấu, để file JSON tự giải thích được.
+    AgentSpec (uctlab/agents/spec.py) -> dict đủ tham số, vd
+        {"kind": "mcts", "iterations": 2000, "c": 1.0}
+    hàm thường -> tên hàm, vd "mcts_2000";  partial -> chuỗi repr."""
+    if hasattr(make_agent, "to_dict"):
+        return make_agent.to_dict()
+    return getattr(make_agent, "__name__", repr(make_agent))
 
 # --------------------------------------------------------- 1 ván trong trận
 def _run_one(spec):
@@ -143,6 +152,7 @@ def play_match(make_game, make_a, make_b, n_games, seed=0, opening_plies=0,
     """Đấu n_games ván giữa A và B, trả về dict tổng kết (xem docs/CONVENTIONS.md).
 
     make_game(): tạo thế cờ ban đầu.  make_a(seed), make_b(seed): tạo agent.
+    Nên dùng AgentSpec cho make_a/make_b: JSON sẽ ghi lại đủ tham số agent.
     Ván 2i và 2i+1 dùng CÙNG khai cuộc, đổi màu cho nhau.
     workers > 1: chạy song song; khi đó 3 hàm make_* phải là hàm cấp module
     hoặc functools.partial (không dùng lambda).
@@ -177,6 +187,7 @@ def play_match(make_game, make_a, make_b, n_games, seed=0, opening_plies=0,
     losses = n_games - wins - draws
     summary = {
         "name": name, "n_games": n_games, "seed": seed, "opening_plies": opening_plies,
+        "agent_a": describe(make_a), "agent_b": describe(make_b),
         "a_wins": wins, "draws": draws, "a_losses": losses,
         # Điểm kiểu cờ vua: thắng 1, hoà 0.5, thua 0. 0.5 nghĩa là ngang nhau.
         "a_score": (wins + 0.5 * draws) / n_games,

@@ -10,6 +10,7 @@ Gồm 4 nhóm:
 import random
 from functools import partial
 
+import pytest
 from uctlab.agents.mcts import MCTSAgent
 from uctlab.agents.minimax import WIN, AlphaBetaAgent, MinimaxAgent
 from uctlab.agents.random_agent import RandomAgent
@@ -118,3 +119,30 @@ def test_depth_limited_on_big_board_blocks_five():
     s = position([0, 40, 1, 41, 2, 42, 3], m=9, n=9, k=5)
     for agent in (MinimaxAgent(depth=2), AlphaBetaAgent(depth=2)):
         assert agent.select_move(s.clone()) == 4
+
+# ---------------------------------------------------------- checkpoint M1
+def test_checkpoint_full_tree_3x3():
+    """phan_cong.pdf: Minimax duyệt toàn cây 3x3 được 549 946 nút (code không đếm
+    gốc nên ra 549 945), giá trị 0; Alpha-Beta đầy đủ <= 2 000 nút."""
+    mm, ab = MinimaxAgent(), AlphaBetaAgent()
+    mm.select_move(TTT())
+    ab.select_move(TTT())
+    assert mm.info["nodes"] + 1 == 549_946 and mm.info["value"] == 0
+    assert ab.info["nodes"] <= 2_000 and ab.info["value"] == 0
+
+
+@pytest.mark.parametrize("four, gap", [
+    ([0, 1, 2, 3], 4),          # ngang
+    ([0, 9, 18, 27], 36),       # dọc
+    ([0, 10, 20, 30], 40),      # chéo xuống phải
+    ([8, 16, 24, 32], 40),      # chéo xuống trái
+])
+def test_depth2_blocks_four_every_direction(four, gap):
+    """phan_cong.pdf (TV3): Alpha-Beta độ sâu 2 trên 9x9 luôn chặn hàng 4 quân.
+    X có 4 quân sát mép (chỉ còn một đầu trống là `gap`), O đến lượt."""
+    o_far = [78, 79, 80]                                # 3 quân O ở góc dưới, xa hàng X
+    history = [mv for pair in zip(four, o_far + [None]) for mv in pair][:-1]
+    s = position(history, m=9, n=9, k=5)
+    assert s.player == 2
+    for agent in (MinimaxAgent(depth=2), AlphaBetaAgent(depth=2)):
+        assert agent.select_move(s.clone()) == gap

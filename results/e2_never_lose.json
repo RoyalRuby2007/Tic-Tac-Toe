@@ -1,0 +1,1180 @@
+{
+ "positions": 4520,
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "games": 100,
+ "rows": [
+  {
+   "iterations": 10,
+   "blunders": [
+    608,
+    607,
+    626,
+    608,
+    598,
+    616,
+    641,
+    604,
+    616,
+    639
+   ],
+   "tree_x": [
+    {
+     "win": 179,
+     "draw": 32,
+     "loss": 11
+    },
+    {
+     "win": 192,
+     "draw": 27,
+     "loss": 31
+    },
+    {
+     "win": 162,
+     "draw": 22,
+     "loss": 22
+    },
+    {
+     "win": 141,
+     "draw": 11,
+     "loss": 11
+    },
+    {
+     "win": 145,
+     "draw": 24,
+     "loss": 29
+    },
+    {
+     "win": 173,
+     "draw": 29,
+     "loss": 16
+    },
+    {
+     "win": 201,
+     "draw": 40,
+     "loss": 25
+    },
+    {
+     "win": 177,
+     "draw": 16,
+     "loss": 15
+    },
+    {
+     "win": 145,
+     "draw": 27,
+     "loss": 15
+    },
+    {
+     "win": 194,
+     "draw": 36,
+     "loss": 25
+    }
+   ],
+   "tree_o": [
+    {
+     "win": 387,
+     "draw": 76,
+     "loss": 128
+    },
+    {
+     "win": 363,
+     "draw": 148,
+     "loss": 156
+    },
+    {
+     "win": 362,
+     "draw": 128,
+     "loss": 185
+    },
+    {
+     "win": 391,
+     "draw": 61,
+     "loss": 143
+    },
+    {
+     "win": 386,
+     "draw": 117,
+     "loss": 138
+    },
+    {
+     "win": 371,
+     "draw": 143,
+     "loss": 161
+    },
+    {
+     "win": 357,
+     "draw": 99,
+     "loss": 151
+    },
+    {
+     "win": 378,
+     "draw": 109,
+     "loss": 152
+    },
+    {
+     "win": 353,
+     "draw": 138,
+     "loss": 186
+    },
+    {
+     "win": 372,
+     "draw": 145,
+     "loss": 164
+    }
+   ],
+   "minimax": {
+    "a_wins": 0,
+    "draws": 25,
+    "a_losses": 75
+   },
+   "random": {
+    "a_wins": 83,
+    "draws": 8,
+    "a_losses": 9
+   }
+  },
+  {
+   "iterations": 25,
+   "blunders": [
+    275,
+    272,
+    278,
+    259,
+    283,
+    269,
+    274,
+    271,
+    282,
+    285
+   ],
+   "tree_x": [
+    {
+     "win": 116,
+     "draw": 10,
+     "loss": 5
+    },
+    {
+     "win": 106,
+     "draw": 7,
+     "loss": 8
+    },
+    {
+     "win": 122,
+     "draw": 7,
+     "loss": 2
+    },
+    {
+     "win": 142,
+     "draw": 15,
+     "loss": 4
+    },
+    {
+     "win": 130,
+     "draw": 18,
+     "loss": 2
+    },
+    {
+     "win": 163,
+     "draw": 29,
+     "loss": 5
+    },
+    {
+     "win": 133,
+     "draw": 8,
+     "loss": 4
+    },
+    {
+     "win": 133,
+     "draw": 9,
+     "loss": 6
+    },
+    {
+     "win": 137,
+     "draw": 17,
+     "loss": 2
+    },
+    {
+     "win": 190,
+     "draw": 27,
+     "loss": 22
+    }
+   ],
+   "tree_o": [
+    {
+     "win": 369,
+     "draw": 87,
+     "loss": 85
+    },
+    {
+     "win": 351,
+     "draw": 110,
+     "loss": 64
+    },
+    {
+     "win": 362,
+     "draw": 84,
+     "loss": 81
+    },
+    {
+     "win": 373,
+     "draw": 71,
+     "loss": 63
+    },
+    {
+     "win": 371,
+     "draw": 81,
+     "loss": 89
+    },
+    {
+     "win": 369,
+     "draw": 149,
+     "loss": 87
+    },
+    {
+     "win": 382,
+     "draw": 60,
+     "loss": 71
+    },
+    {
+     "win": 348,
+     "draw": 90,
+     "loss": 83
+    },
+    {
+     "win": 370,
+     "draw": 100,
+     "loss": 81
+    },
+    {
+     "win": 362,
+     "draw": 125,
+     "loss": 82
+    }
+   ],
+   "minimax": {
+    "a_wins": 0,
+    "draws": 43,
+    "a_losses": 57
+   },
+   "random": {
+    "a_wins": 89,
+    "draws": 6,
+    "a_losses": 5
+   }
+  },
+  {
+   "iterations": 50,
+   "blunders": [
+    141,
+    138,
+    135,
+    141,
+    152,
+    148,
+    141,
+    140,
+    136,
+    135
+   ],
+   "tree_x": [
+    {
+     "win": 148,
+     "draw": 20,
+     "loss": 1
+    },
+    {
+     "win": 111,
+     "draw": 10,
+     "loss": 3
+    },
+    {
+     "win": 96,
+     "draw": 5,
+     "loss": 0
+    },
+    {
+     "win": 141,
+     "draw": 16,
+     "loss": 3
+    },
+    {
+     "win": 98,
+     "draw": 7,
+     "loss": 1
+    },
+    {
+     "win": 90,
+     "draw": 9,
+     "loss": 0
+    },
+    {
+     "win": 106,
+     "draw": 5,
+     "loss": 0
+    },
+    {
+     "win": 155,
+     "draw": 11,
+     "loss": 1
+    },
+    {
+     "win": 92,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 105,
+     "draw": 4,
+     "loss": 0
+    }
+   ],
+   "tree_o": [
+    {
+     "win": 408,
+     "draw": 115,
+     "loss": 48
+    },
+    {
+     "win": 385,
+     "draw": 100,
+     "loss": 38
+    },
+    {
+     "win": 395,
+     "draw": 89,
+     "loss": 45
+    },
+    {
+     "win": 393,
+     "draw": 73,
+     "loss": 55
+    },
+    {
+     "win": 373,
+     "draw": 122,
+     "loss": 58
+    },
+    {
+     "win": 395,
+     "draw": 119,
+     "loss": 57
+    },
+    {
+     "win": 386,
+     "draw": 71,
+     "loss": 40
+    },
+    {
+     "win": 382,
+     "draw": 79,
+     "loss": 42
+    },
+    {
+     "win": 388,
+     "draw": 100,
+     "loss": 31
+    },
+    {
+     "win": 391,
+     "draw": 116,
+     "loss": 38
+    }
+   ],
+   "minimax": {
+    "a_wins": 0,
+    "draws": 64,
+    "a_losses": 36
+   },
+   "random": {
+    "a_wins": 88,
+    "draws": 9,
+    "a_losses": 3
+   }
+  },
+  {
+   "iterations": 100,
+   "blunders": [
+    95,
+    94,
+    87,
+    85,
+    89,
+    90,
+    76,
+    80,
+    81,
+    90
+   ],
+   "tree_x": [
+    {
+     "win": 87,
+     "draw": 5,
+     "loss": 0
+    },
+    {
+     "win": 97,
+     "draw": 9,
+     "loss": 0
+    },
+    {
+     "win": 89,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 117,
+     "draw": 9,
+     "loss": 1
+    },
+    {
+     "win": 79,
+     "draw": 6,
+     "loss": 0
+    },
+    {
+     "win": 112,
+     "draw": 11,
+     "loss": 0
+    },
+    {
+     "win": 86,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 86,
+     "draw": 5,
+     "loss": 0
+    },
+    {
+     "win": 88,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 76,
+     "draw": 8,
+     "loss": 0
+    }
+   ],
+   "tree_o": [
+    {
+     "win": 398,
+     "draw": 84,
+     "loss": 31
+    },
+    {
+     "win": 382,
+     "draw": 101,
+     "loss": 32
+    },
+    {
+     "win": 400,
+     "draw": 103,
+     "loss": 38
+    },
+    {
+     "win": 397,
+     "draw": 63,
+     "loss": 25
+    },
+    {
+     "win": 400,
+     "draw": 99,
+     "loss": 26
+    },
+    {
+     "win": 392,
+     "draw": 92,
+     "loss": 29
+    },
+    {
+     "win": 398,
+     "draw": 78,
+     "loss": 25
+    },
+    {
+     "win": 403,
+     "draw": 68,
+     "loss": 14
+    },
+    {
+     "win": 394,
+     "draw": 80,
+     "loss": 13
+    },
+    {
+     "win": 374,
+     "draw": 110,
+     "loss": 19
+    }
+   ],
+   "minimax": {
+    "a_wins": 0,
+    "draws": 75,
+    "a_losses": 25
+   },
+   "random": {
+    "a_wins": 90,
+    "draws": 8,
+    "a_losses": 2
+   }
+  },
+  {
+   "iterations": 200,
+   "blunders": [
+    53,
+    45,
+    46,
+    44,
+    49,
+    43,
+    50,
+    47,
+    44,
+    42
+   ],
+   "tree_x": [
+    {
+     "win": 81,
+     "draw": 5,
+     "loss": 0
+    },
+    {
+     "win": 76,
+     "draw": 5,
+     "loss": 0
+    },
+    {
+     "win": 76,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 78,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 76,
+     "draw": 5,
+     "loss": 0
+    },
+    {
+     "win": 81,
+     "draw": 7,
+     "loss": 0
+    },
+    {
+     "win": 80,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 84,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 85,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 81,
+     "draw": 4,
+     "loss": 0
+    }
+   ],
+   "tree_o": [
+    {
+     "win": 402,
+     "draw": 84,
+     "loss": 21
+    },
+    {
+     "win": 399,
+     "draw": 105,
+     "loss": 17
+    },
+    {
+     "win": 421,
+     "draw": 93,
+     "loss": 15
+    },
+    {
+     "win": 408,
+     "draw": 101,
+     "loss": 6
+    },
+    {
+     "win": 420,
+     "draw": 104,
+     "loss": 11
+    },
+    {
+     "win": 411,
+     "draw": 93,
+     "loss": 5
+    },
+    {
+     "win": 415,
+     "draw": 82,
+     "loss": 14
+    },
+    {
+     "win": 413,
+     "draw": 74,
+     "loss": 6
+    },
+    {
+     "win": 417,
+     "draw": 79,
+     "loss": 5
+    },
+    {
+     "win": 392,
+     "draw": 83,
+     "loss": 16
+    }
+   ],
+   "minimax": {
+    "a_wins": 0,
+    "draws": 88,
+    "a_losses": 12
+   },
+   "random": {
+    "a_wins": 93,
+    "draws": 4,
+    "a_losses": 3
+   }
+  },
+  {
+   "iterations": 500,
+   "blunders": [
+    15,
+    23,
+    20,
+    23,
+    21,
+    20,
+    18,
+    18,
+    21,
+    19
+   ],
+   "tree_x": [
+    {
+     "win": 88,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 85,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 81,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 85,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 80,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 88,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 83,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 84,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 98,
+     "draw": 6,
+     "loss": 0
+    },
+    {
+     "win": 86,
+     "draw": 4,
+     "loss": 0
+    }
+   ],
+   "tree_o": [
+    {
+     "win": 417,
+     "draw": 86,
+     "loss": 0
+    },
+    {
+     "win": 402,
+     "draw": 98,
+     "loss": 11
+    },
+    {
+     "win": 414,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 405,
+     "draw": 98,
+     "loss": 2
+    },
+    {
+     "win": 409,
+     "draw": 90,
+     "loss": 4
+    },
+    {
+     "win": 417,
+     "draw": 75,
+     "loss": 1
+    },
+    {
+     "win": 416,
+     "draw": 112,
+     "loss": 5
+    },
+    {
+     "win": 413,
+     "draw": 75,
+     "loss": 1
+    },
+    {
+     "win": 390,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 408,
+     "draw": 71,
+     "loss": 2
+    }
+   ],
+   "minimax": {
+    "a_wins": 0,
+    "draws": 98,
+    "a_losses": 2
+   },
+   "random": {
+    "a_wins": 96,
+    "draws": 4,
+    "a_losses": 0
+   }
+  },
+  {
+   "iterations": 1000,
+   "blunders": [
+    6,
+    7,
+    5,
+    10,
+    12,
+    10,
+    14,
+    8,
+    7,
+    8
+   ],
+   "tree_x": [
+    {
+     "win": 86,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 89,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 79,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 84,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 77,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 78,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 82,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 82,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 76,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 90,
+     "draw": 4,
+     "loss": 0
+    }
+   ],
+   "tree_o": [
+    {
+     "win": 394,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 390,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 406,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 399,
+     "draw": 75,
+     "loss": 1
+    },
+    {
+     "win": 411,
+     "draw": 75,
+     "loss": 1
+    },
+    {
+     "win": 414,
+     "draw": 71,
+     "loss": 2
+    },
+    {
+     "win": 403,
+     "draw": 75,
+     "loss": 1
+    },
+    {
+     "win": 414,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 390,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 398,
+     "draw": 79,
+     "loss": 0
+    }
+   ],
+   "minimax": {
+    "a_wins": 0,
+    "draws": 100,
+    "a_losses": 0
+   },
+   "random": {
+    "a_wins": 91,
+    "draws": 9,
+    "a_losses": 0
+   }
+  },
+  {
+   "iterations": 2000,
+   "blunders": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "tree_x": [
+    {
+     "win": 94,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 88,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 84,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 82,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 80,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 85,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 82,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 82,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 75,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 87,
+     "draw": 4,
+     "loss": 0
+    }
+   ],
+   "tree_o": [
+    {
+     "win": 406,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 386,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 410,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 406,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 406,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 398,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 402,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 410,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 386,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 394,
+     "draw": 79,
+     "loss": 0
+    }
+   ],
+   "minimax": {
+    "a_wins": 0,
+    "draws": 100,
+    "a_losses": 0
+   },
+   "random": {
+    "a_wins": 91,
+    "draws": 9,
+    "a_losses": 0
+   }
+  },
+  {
+   "iterations": 5000,
+   "blunders": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "tree_x": [
+    {
+     "win": 89,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 88,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 83,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 82,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 80,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 84,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 77,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 83,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 76,
+     "draw": 4,
+     "loss": 0
+    },
+    {
+     "win": 87,
+     "draw": 4,
+     "loss": 0
+    }
+   ],
+   "tree_o": [
+    {
+     "win": 406,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 386,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 406,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 398,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 406,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 398,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 402,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 418,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 382,
+     "draw": 79,
+     "loss": 0
+    },
+    {
+     "win": 394,
+     "draw": 79,
+     "loss": 0
+    }
+   ],
+   "minimax": {
+    "a_wins": 0,
+    "draws": 100,
+    "a_losses": 0
+   },
+   "random": {
+    "a_wins": 91,
+    "draws": 9,
+    "a_losses": 0
+   }
+  }
+ ],
+ "wall_time": 250.23862650000956
+}

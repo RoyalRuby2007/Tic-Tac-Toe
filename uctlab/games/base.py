@@ -1,27 +1,26 @@
-from __future__ import annotations
+"""Giao diện chung cho mọi trò chơi 2 người, tổng bằng không, thông tin đầy đủ."""
+from abc import ABC, abstractmethod
 
-from typing import Protocol, TypeVar
-
-
-MoveT = TypeVar("MoveT")
+ONGOING, DRAW = -1, 0          # result(): -1 chưa xong, 0 hoà, 1/2 là người thắng
 
 
-class GameState(Protocol[MoveT]):
-    """Giao dien chung de agent doc va mo rong trang thai tro choi."""
+class GameState(ABC):
+    player: int                # người đến lượt: 1 (đi trước) hoặc 2
 
-    @property
-    def current_player(self) -> int:
-        """Tra ve nguoi sap di."""
-        ...
+    @abstractmethod
+    def legal_moves(self): """Danh sách nước hợp lệ; trả [] nếu ván đã kết thúc."""
+    @abstractmethod
+    def play(self, move): """Đi nước move, sửa trực tiếp trạng thái (in-place)."""
+    @abstractmethod
+    def undo(self): """Hoàn tác nước vừa đi."""
+    @abstractmethod
+    def clone(self): """Bản sao độc lập."""
+    @abstractmethod
+    def result(self): """ONGOING, DRAW, 1 hoặc 2."""
 
-    def legal_moves(self) -> list[MoveT]:
-        """Tra ve cac nuoc hop le, hoac danh sach rong neu van da ket thuc."""
-        ...
-
-    def play(self, move: MoveT) -> GameState[MoveT]:
-        """Tra ve trang thai moi sau nuoc di va giu nguyen trang thai hien tai."""
-        ...
-
-    def outcome(self) -> int | None:
-        """Tra ve nguoi thang, 0 neu hoa, hoac None neu van con tiep dien."""
-        ...
+    def evaluate(self):            # điểm heuristic cho người đến lượt (Alpha-Beta cắt độ sâu)
+        raise NotImplementedError
+    def rollout(self, policy="random"):   # chơi tới hết ván, trả người thắng; KHÔNG sửa self
+        raise NotImplementedError
+    def move_str(self, move):
+        return str(move)

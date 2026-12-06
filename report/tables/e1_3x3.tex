@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Nodes searched on the empty $3\times3$ board (full tree, all values $0$ = draw).
+Reduction = Minimax nodes / nodes.}
+\label{tab:e1-3x3}
+\begin{tabular}{lrrr}
+\toprule
+Search & Nodes & Reduction & Time (s) \\
+\midrule
+Minimax & 549{,}945 & -- & 0.972 \\
+AB & 20{,}865 & 26$\times$ & 0.047 \\
+AB+ord & 4{,}784 & 115$\times$ & 0.033 \\
+AB+TT & 5{,}504 & 100$\times$ & 0.015 \\
+AB+ord+TT & 1{,}910 & 288$\times$ & 0.009 \\
+\bottomrule
+\end{tabular}
+\end{table}

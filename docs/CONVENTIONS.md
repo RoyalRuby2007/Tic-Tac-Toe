@@ -2,9 +2,6 @@
 - Bàn m×n lưu thành mảng 2 chiều np.int8, shape (m, n); nước đi (r, c)
   ghi bằng một số nguyên r*n + c; 0 = trống, 1 = X, 2 = O
 - Nước đi của trò chơi m,n,k là chỉ số ô (int); của cờ tướng là from*90 + to
-
-  0 = trống, 1 = X, 2 = O
-- Nước đi của trò chơi m,n,k là chỉ số ô (int); của cờ tướng là from*90 + to
 - Tên nhánh: feat/<việc>, fix/<lỗi>; commit viết tiếng Việt hoặc tiếng Anh
   đều được, nhưng rõ nghĩa
 

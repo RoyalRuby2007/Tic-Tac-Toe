@@ -5,20 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bếp lẩu · Lịch phục vụ</title>
 
-  /* Dùng cùng một font cho toàn bộ giao diện tiếng Việt. */
-  html, body,
-  h1, h2, h3,
-  #clock, .metric strong,
-  button, input, select, option, table {
-    font-family: Arial, Helvetica, sans-serif;
-  }
-
-  h1 {
-    letter-spacing: normal;
-  }
-
   <style>
     :root {
+      --ui-font: Arial, Helvetica, sans-serif;
       --ink: #282820;
       --muted: #67685c;
       --line: #dcd8cb;
@@ -27,13 +16,32 @@
       --dark: #262c25;
     }
 
-    * { box-sizing: border-box; }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-family: var(--ui-font);
+    }
 
     body {
       margin: 0;
       background: #f3f0e6;
       color: var(--ink);
-      font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* Các điều khiển form cũng dùng font của trang. */
+    button,
+    input,
+    select,
+    option,
+    table {
+      font-family: var(--ui-font);
+      font-size: inherit;
     }
 
     main {
@@ -53,17 +61,31 @@
       border-bottom: 2px solid var(--ink);
     }
 
-    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3, p {
+      margin: 0;
+    }
+
+    h1, h2, h3 {
+      line-height: 1.3;
+      font-weight: 700;
+    }
 
     h1 {
       color: #762e23;
-      font: 700 clamp(36px, 5vw, 62px)/1.1 Georgia, serif;
-      letter-spacing: -.04em;
+      font-size: clamp(34px, 4.5vw, 58px);
     }
 
-    header p { color: var(--muted); }
-    h2 { font: 700 23px Georgia, serif; }
-    h3 { font-size: 18px; }
+    h2 {
+      font-size: 22px;
+    }
+
+    h3 {
+      font-size: 18px;
+    }
+
+    header p {
+      color: var(--muted);
+    }
 
     .layout {
       display: grid;
@@ -72,9 +94,14 @@
       gap: 20px;
     }
 
-    .workspace { min-width: 0; display: grid; gap: 15px; }
+    .workspace {
+      min-width: 0;
+      display: grid;
+      gap: 15px;
+    }
 
-    .panel, .card {
+    .panel,
+    .card {
       background: var(--paper);
       border: 1px solid var(--line);
       border-radius: 14px;
@@ -89,8 +116,15 @@
       margin-bottom: 14px;
     }
 
-    .subtle, .hint { color: var(--muted); font-size: 13px; }
-    .hint { margin-top: 10px; }
+    .subtle,
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .hint {
+      margin-top: 10px;
+    }
 
     form {
       display: grid;
@@ -103,40 +137,53 @@
       display: grid;
       gap: 4px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
-    .wide { grid-column: 1 / -1; }
+    .wide {
+      grid-column: 1 / -1;
+    }
 
-    button, input, select {
+    button,
+    input,
+    select {
       border: 1px solid #bcbcae;
       border-radius: 7px;
       padding: 8px 10px;
-      font: inherit;
+      line-height: 1.4;
     }
 
-    input, select {
+    input,
+    select {
       width: 100%;
       min-width: 0;
       background: white;
       color: var(--ink);
+      font-weight: 400;
     }
 
     button {
       cursor: pointer;
       background: var(--paper);
       color: var(--ink);
-      font-weight: 600;
+      font-weight: 700;
     }
 
-    button:hover:enabled { border-color: var(--red); }
+    button:hover:enabled {
+      border-color: var(--red);
+    }
 
-    button:focus-visible, input:focus-visible, select:focus-visible {
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
       outline: 3px solid #46838d;
       outline-offset: 2px;
     }
 
-    button:disabled { opacity: .45; cursor: default; }
+    button:disabled {
+      opacity: .45;
+      cursor: default;
+    }
 
     .primary {
       background: var(--red);
@@ -157,9 +204,18 @@
       padding: 7px 3px;
     }
 
-    th { color: var(--muted); font-weight: 600; }
-    td:first-child { overflow-wrap: anywhere; }
-    td button { padding: 3px 7px; font-size: 12px; }
+    th {
+      color: var(--muted);
+    }
+
+    td:first-child {
+      overflow-wrap: anywhere;
+    }
+
+    td button {
+      padding: 3px 7px;
+      font-size: 12px;
+    }
 
     .controls {
       display: flex;
@@ -174,13 +230,18 @@
 
     #clock {
       margin-right: auto;
-      font: 700 24px Georgia, serif;
+      font-size: 23px;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
 
-    .tracks { display: grid; gap: 10px; }
+    .tracks {
+      display: grid;
+      gap: 10px;
+    }
 
-    .track-row, .axis {
+    .track-row,
+    .axis {
       display: grid;
       grid-template-columns: 48px minmax(0, 1fr);
       align-items: center;
@@ -194,7 +255,7 @@
 
     .track {
       position: relative;
-      height: 31px;
+      height: 32px;
       background: #ebe9df;
       border-radius: 5px;
       overflow: hidden;
@@ -225,8 +286,16 @@
       z-index: 1;
     }
 
-    .axis { margin-top: 5px; font-size: 12px; color: var(--muted); }
-    .axis-scale { display: flex; justify-content: space-between; }
+    .axis {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .axis-scale {
+      display: flex;
+      justify-content: space-between;
+    }
 
     .cards {
       display: grid;
@@ -234,8 +303,8 @@
       gap: 10px;
     }
 
-    .fifo { --accent: #79572f; }
-    .spt { --accent: #24675d; }
+    .fifo  { --accent: #79572f; }
+    .spt   { --accent: #24675d; }
     .astar { --accent: #963d32; }
 
     .card {
@@ -244,8 +313,13 @@
       overflow-wrap: anywhere;
     }
 
-    .card h3 { color: var(--accent); }
-    .card p { margin: 7px 0; }
+    .card h3 {
+      color: var(--accent);
+    }
+
+    .card p {
+      margin: 7px 0;
+    }
 
     .metric {
       display: flex;
@@ -258,31 +332,76 @@
     }
 
     .metric strong {
-      font: 700 36px/1 Georgia, serif;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.15;
       font-variant-numeric: tabular-nums;
     }
 
-    .metric span { font-size: 13px; }
+    .metric span {
+      font-size: 13px;
+    }
 
-    .batch-list { padding-left: 20px; margin: 10px 0 0; }
-    .batch-list li { margin: 4px 0; font-size: 13px; }
-    .active { font-weight: 700; color: var(--accent); }
+    .batch-list {
+      padding-left: 20px;
+      margin: 10px 0 0;
+    }
 
-    #message { color: var(--red); margin-top: 8px; }
-    #message:empty { display: none; }
+    .batch-list li {
+      margin: 4px 0;
+      font-size: 13px;
+    }
+
+    .active {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    #message {
+      color: var(--red);
+      margin-top: 8px;
+    }
+
+    #message:empty {
+      display: none;
+    }
 
     @media (max-width: 1000px) {
-      .layout { grid-template-columns: 1fr; }
-      form { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; }
-      .wide { grid-column: auto; }
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      form {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: end;
+      }
+
+      .wide {
+        grid-column: auto;
+      }
     }
 
     @media (max-width: 680px) {
-      main { padding: 18px 12px; }
-      form { grid-template-columns: 1fr 1fr; }
-      .wide { grid-column: 1 / -1; }
-      .cards { grid-template-columns: 1fr; }
-      .track-row, .axis { grid-template-columns: 40px minmax(0, 1fr); }
+      main {
+        padding: 18px 12px;
+      }
+
+      form {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .wide {
+        grid-column: 1 / -1;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .track-row,
+      .axis {
+        grid-template-columns: 40px minmax(0, 1fr);
+      }
     }
   </style>
 </head>
@@ -331,7 +450,7 @@
               <th scope="col">Đơn</th>
               <th scope="col">Phút</th>
               <th scope="col">Món</th>
-              <th scope="col"></th>
+              <th scope="col">Thao tác</th>
             </tr>
           </thead>
           <tbody id="orderRows"></tbody>
@@ -340,8 +459,8 @@
         <button id="sample" type="button">Khôi phục ca mẫu</button>
 
         <p class="hint">
-          Mỗi mẻ nấu tối đa hai đơn cùng món. Sửa danh sách sẽ phát lại ca
-          từ phút 0. Đơn chỉ vào hàng chờ khi tới phút gọi.
+          Mỗi mẻ nấu tối đa hai đơn cùng món. Đơn vào hàng chờ khi tới
+          phút gọi. Thêm hoặc xóa đơn sẽ phát lại ca từ phút 0.
         </p>
         <p id="message" role="status"></p>
       </section>
@@ -360,13 +479,17 @@
             <h2 id="timelineTitle">Lịch nấu</h2>
             <span class="subtle">Theo phút</span>
           </div>
+
           <div id="tracks" class="tracks"></div>
+
           <div class="axis">
             <span></span>
             <div id="axisScale" class="axis-scale"></div>
           </div>
+
           <p class="hint">
-            Mỗi thanh màu là một mẻ đã bắt đầu. Vạch đen đánh dấu phút đang xem.
+            Mỗi thanh màu là một mẻ đã bắt đầu.
+            Vạch đen đánh dấu phút đang xem.
           </p>
         </section>
 
@@ -385,7 +508,6 @@
       { id: "D", arrival: 2, broth: "Nam" }
     ];
 
-    // Các khóa này khớp với MENU và POLICIES trong Python.
     const dishNames = {
       "Tom Yum": "Tom Yum",
       "Nam": "Nấm",
@@ -420,6 +542,7 @@
 
     function renderOrders() {
       get("orderCount").textContent = `${orders.length}/12 đơn`;
+
       const body = get("orderRows");
       body.replaceChildren();
 
@@ -455,6 +578,7 @@
       for (const batch of begun) {
         const ids = batch.ids.join(" + ");
         const bar = element("span", ids, "segment");
+
         bar.style.left = `${100 * batch.start / lastMinute}%`;
         bar.style.width = `${100 * (batch.end - batch.start) / lastMinute}%`;
         bar.title = `${batch.start}–${batch.end} phút: ${ids}`;
@@ -462,7 +586,9 @@
       }
 
       const cursor = element("span", "", "cursor");
-      cursor.style.left = `clamp(0px, ${100 * minute / lastMinute}%, calc(100% - 2px))`;
+      const position = 100 * minute / lastMinute;
+      cursor.style.left = `clamp(0px, ${position}%, calc(100% - 2px))`;
+
       track.append(cursor);
       row.append(label, track);
       return row;
@@ -510,12 +636,14 @@
       );
 
       const list = element("ol", "", "batch-list");
+
       for (const batch of begun) {
         const dish = dishNames[ordersById.get(batch.ids[0]).broth];
         const line = element(
           "li",
           `${batch.start}–${batch.end}: ${batch.ids.join(" + ")} (${dish})`
         );
+
         if (batch === active) line.className = "active";
         list.append(line);
       }
@@ -526,6 +654,7 @@
 
     function renderSimulation() {
       get("clock").textContent = `Phút ${minute}`;
+
       const tracks = get("tracks");
       const cards = get("cards");
       const axis = get("axisScale");
@@ -537,10 +666,15 @@
       if (lastMinute > 0) {
         const ordersById = new Map(orders.map(order => [order.id, order]));
 
-        axis.append(element("span", "0"), element("span", `${lastMinute}`));
+        axis.append(
+          element("span", "0"),
+          element("span", String(lastMinute))
+        );
 
         for (const policy of policies) {
-          const begun = plans[policy.key].filter(batch => batch.start <= minute);
+          const begun = plans[policy.key].filter(
+            batch => batch.start <= minute
+          );
           tracks.append(renderTrack(policy, begun));
           cards.append(renderCard(policy, begun, ordersById));
         }
@@ -579,7 +713,7 @@
 
         const data = await response.json();
 
-        // Nếu người dùng đã sửa đơn thêm lần nữa, bỏ kết quả của ca cũ.
+        // Bỏ kết quả cũ nếu người dùng đã sửa danh sách trong lúc chờ.
         if (version !== requestVersion) return;
 
         if (!response.ok) {
@@ -588,7 +722,9 @@
 
         plans = data;
         lastMinute = Math.max(
-          ...policies.flatMap(policy => plans[policy.key].map(batch => batch.end))
+          ...policies.flatMap(policy =>
+            plans[policy.key].map(batch => batch.end)
+          )
         );
 
         renderSimulation();
@@ -643,7 +779,7 @@
       const broth = get("broth").value;
 
       if (!id || orders.some(order => order.id === id)) {
-        get("message").textContent = "Mã đơn phải có nội dung và khác các mã đã có.";
+        get("message").textContent = "Hãy nhập mã đơn mới, khác các mã đã có.";
         return;
       }
 

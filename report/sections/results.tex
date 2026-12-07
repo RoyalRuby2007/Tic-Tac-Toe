@@ -42,6 +42,27 @@ none to Random, yet the strategy tree still contains 5 lost leaves
 are both counts zero for all 10 seeds, so this is the budget at which
 our MCTS never loses at Tic-Tac-Toe.
 
+\subsection{E3: Exploration Constant and Budget}
+% Owner: Hoàng Gia. Số liệu: results/e3_c*_it*.json (experiments/e3_c_sweep.py)
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/e3}
+\caption{E3: score of FastMCTS$(c,n)$ against a fixed
+FastMCTS$(c=1.4,\,1000)$ on $9\times9$, $k=5$; 100 games per point,
+colours alternated; bars are 95\% intervals.}
+\label{fig:e3}
+\end{figure}
+\input{tables/e3}
+Fig.~\ref{fig:e3} and Table~\ref{tab:e3} show the score against a fixed
+opponent. More iterations help for every $c$: from 0.00--0.05 at 100
+iterations to 0.87--0.98 at 5{,}000. The smallest constant, $c=0.5$, is
+best at every budget, and the gap to $c=2.0$ is outside the 95\%
+intervals at 200 iterations (0.23 vs.\ 0.02). The point
+$(c=1.4,\,1000)$ is the opponent playing itself and should score 0.5; it
+scores $0.39\pm0.10$ with seed 0, while seeds 1--4 give 191 wins in 400
+games (0.48), so we read the 0.39 as sampling noise. Differences of less
+than about 0.1 between neighbouring curves are within this noise.
+
 \subsection{E4: Statistics at the Root}
 % Owner: Hoàng Gia. Số liệu: results/e4_e5.json (experiments/e4_e5.py)
 \input{tables/e4}

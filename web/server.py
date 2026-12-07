@@ -319,5 +319,27 @@ def main():
         print("\nĐã tắt.")
 
 
+def use_project_venv():
+    """Chạy bằng `python3 web/server.py` (Python hệ thống, thường thiếu Numba)
+    mà repo có sẵn .venv (đã cài Numba) -> tự chạy lại server bằng Python của
+    .venv, để bàn m,n,k và MCTS Numba dùng được. Đã có Numba (vd `uv run`) hoặc
+    không có .venv thì không làm gì."""
+    try:
+        import numba  # noqa: F401
+        return
+    except ImportError:
+        pass
+    venv = os.path.join(ROOT, ".venv")
+    if os.path.abspath(sys.prefix) == os.path.abspath(venv):
+        return                                  # đã ở trong .venv mà vẫn thiếu Numba: thôi
+    for rel in ("bin/python", "Scripts/python.exe"):   # Linux/macOS, Windows
+        py = os.path.join(venv, rel)
+        if os.path.exists(py):
+            # flush: execv thay tiến trình ngay, chữ còn trong bộ đệm sẽ mất
+            print(f"Python hiện tại thiếu Numba -> chạy lại bằng {py}", flush=True)
+            os.execv(py, [py, os.path.abspath(__file__)] + sys.argv[1:])
+
+
 if __name__ == "__main__":
+    use_project_venv()
     main()

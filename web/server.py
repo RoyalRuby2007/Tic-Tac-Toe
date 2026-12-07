@@ -3,14 +3,25 @@
     uv run python web/server.py          # tự mở http://localhost:8000
 
 Ba chức năng:
-  * Chơi:      người / Random / MCTS / Minimax / Alpha-Beta trên 3x3, 9x9, 15x15;
-               sau mỗi nước của MCTS hiện bảng N, W, W/N, UCT và bản đồ nhiệt N.
+  * Chơi:      người / Random / MCTS / Minimax / Alpha-Beta trên 3x3, 9x9, 15x15
+               và CỜ TƯỚNG; sau mỗi nước của MCTS hiện bảng N, W, W/N, UCT và
+               bản đồ nhiệt N (bản đồ nhiệt chỉ có ở bàn m,n,k).
   * Kiểm tra:  chạy toàn bộ pytest, hiện từng test xanh/đỏ.
   * Đấu thử:   cho 2 agent đấu N ván (dùng Arena nếu đã có), hiện thắng/hoà/thua.
 
 Trang tự phát hiện module nào đã có trong repo, nên dùng được ở mọi mốc:
 module chưa merge sẽ hiện "chưa có" thay vì làm hỏng trang.
 API không lưu trạng thái: trình duyệt gửi lịch sử nước đi mỗi lần.
+
+CỜ TƯỚNG (size = "xiangqi", uctlab/games/xiangqi.py)
+  * Nước đi là from*90 + to (không phải chỉ số ô như m,n,k), nên mọi chỗ
+    hiện nước đi dùng tên ICCS do server gửi kèm (vd "h2e2").
+  * describe() gửi thêm "check" = ô tướng đang bị chiếu (để tô đỏ).
+  * Minimax / Alpha-Beta bắt buộc có độ sâu (2 ~ 0,1 s; 3 ~ 2 s mỗi nước).
+    MCTS chạy được nhưng chậm (~6 ms mỗi lần lặp): nên để 200-500 lần lặp.
+    MCTS bản Numba chỉ viết cho m,n,k nên không dùng được.
+  * Luật m,n,k cần Numba. Thiếu Numba thì bàn m,n,k báo lỗi, còn cờ tướng
+    (thuần Python) vẫn chơi được: MNKState chỉ được nạp khi cần (_mnk()).
 """
 import importlib
 import json
@@ -31,10 +42,20 @@ STATIC = os.path.join(ROOT, "web", "static")
 sys.path.insert(0, ROOT)
 
 from uctlab.games.base import ONGOING, DRAW          # noqa: E402
-from uctlab.games.mnk import MNKState                 # noqa: E402
 
 BOARDS = {"3x3": (3, 3), "9x9": (9, 5), "15x15": (15, 5)}
+XIANGQI = "xiangqi"                                   # tên "bàn" cờ tướng trong API
 LOCK = threading.Lock()
+
+
+def _mnk():
+    """Nạp MNKState khi cần (không nạp lúc khởi động): máy chưa cài Numba
+    vẫn mở được trang và chơi cờ tướng; chỉ bàn m,n,k báo lỗi."""
+    try:
+        from uctlab.games.mnk import MNKState
+    except ImportError as e:
+        raise RuntimeError(f"Bàn m,n,k cần Numba (uv sync hoặc pip install numba): {e}")
+    return MNKState
 
 
 # ------------------------------------------------------------ phát hiện module
@@ -54,27 +75,61 @@ def available():
         "minimax": try_import("uctlab.agents.minimax", "MinimaxAgent"),
         "alphabeta": try_import("uctlab.agents.minimax", "AlphaBetaAgent"),
         "arena": try_import("uctlab.arena", "play_match"),
+        "mnk": try_import("uctlab.games.mnk", "MNKState"),
+        "xiangqi": try_import("uctlab.games.xiangqi", "XiangqiState"),
     }
 
 
 # ------------------------------------------------------------ trò chơi
 def build_state(size, history):
-    n, k = BOARDS[size]
-    s = MNKState(n, n, k)
+    """Dựng lại thế cờ bằng cách đi lần lượt các nước trong `history`."""
+    if size == XIANGQI:
+        from uctlab.games.xiangqi import XiangqiState
+        s = XiangqiState()
+        legal_check = True                  # cờ tướng: kiểm tra từng nước (play không kiểm tra)
+    else:
+        n, k = BOARDS[size]
+        s = _mnk()(n, n, k)
+        legal_check = False
     for mv in history:
-        s.play(int(mv))
+        mv = int(mv)
+        if legal_check and mv not in s.legal_moves():
+            raise ValueError(f"nước không hợp lệ: {s.move_str(mv)}")
+        s.play(mv)
     return s
+
+
+def describe_xiangqi(history):
+    """Như describe() nhưng cho cờ tướng: board là 90 mã quân (xem đầu file
+    xiangqi.py: 1..7 Đỏ, 9..15 Đen, mã & 7 = loại quân)."""
+    from uctlab.games.xiangqi import XiangqiState
+    s = build_state(XIANGQI, history)
+    res = s.result()
+    replay = XiangqiState()                 # đi lại từ đầu để lấy tên ICCS từng nước
+    log = []
+    for mv in history:
+        log.append(replay.move_str(int(mv)))
+        replay.play(int(mv))
+    return {"game": XIANGQI, "rows": 10, "cols": 9, "board": list(s.board),
+            "player": s.player,
+            "result": None if res == ONGOING else int(res),
+            "legal": [int(m) for m in s.legal_moves()],
+            "names": [s.move_str(i)[2:] for i in range(90)],   # tên từng ô, vd "e2"
+            "log": log,
+            "check": s.kings[s.player] if res == ONGOING and s.in_check() else None}
 
 
 def describe(size, history):
     """Dựng bàn cờ từ lịch sử (không phụ thuộc cách MNKState lưu bên trong)."""
+    if size == XIANGQI:
+        return describe_xiangqi(history)
     s = build_state(size, history)
     n, k = BOARDS[size]
     board = [0] * (n * n)
     for i, mv in enumerate(history):
         board[int(mv)] = 1 if i % 2 == 0 else 2
     res = s.result()
-    return {"size": n, "k": k, "board": board, "player": s.player,
+    return {"game": "mnk", "size": n, "k": k, "board": board, "player": s.player,
             "result": None if res == ONGOING else int(res),
             "legal": [int(m) for m in s.legal_moves()],
             "names": [s.move_str(i) for i in range(n * n)]}
@@ -103,8 +158,9 @@ def make_agent(spec, seed=None):
     raise ValueError(f"agent không hợp lệ: {kind}")
 
 
-def root_table(agent, c):
-    """Bảng thống kê gốc của MCTS: đọc thẳng agent.root (nếu có)."""
+def root_table(agent, c, state):
+    """Bảng thống kê gốc của MCTS: đọc thẳng agent.root (nếu có).
+    Mỗi dòng kèm "name" = tên nước (cờ tướng: "h2e2"; m,n,k: tên ô)."""
     root = getattr(agent, "root", None)
     kids = getattr(root, "children", None) if root is not None else None
     if not kids:
@@ -114,15 +170,26 @@ def root_table(agent, c):
     for ch in kids:
         q = ch.W / ch.N if ch.N else 0.0
         u = q + c * math.sqrt(math.log(total) / ch.N) if ch.N else float("inf")
-        rows.append({"move": int(ch.move), "N": int(ch.N), "W": round(float(ch.W), 2),
+        rows.append({"move": int(ch.move), "name": state.move_str(int(ch.move)),
+                     "N": int(ch.N), "W": round(float(ch.W), 2),
                      "Q": round(q, 3), "UCT": round(u, 3)})
     rows.sort(key=lambda r: -r["N"])
     return rows
 
 
-def ai_move(size, history, spec):
+def check_spec(size, spec):
+    """Báo lỗi sớm cho những tổ hợp (bàn, agent) không chạy được / chạy mãi."""
     if spec["type"] in ("minimax", "alphabeta") and size != "3x3" and not spec.get("depth"):
-        return {"error": "Bàn lớn không duyệt hết cây được: hãy nhập độ sâu (ví dụ 2)."}
+        return "Bàn lớn không duyệt hết cây được: hãy nhập độ sâu (ví dụ 2)."
+    if size == XIANGQI and spec["type"] == "fast_mcts":
+        return "MCTS bản Numba chỉ dùng cho bàn m,n,k; cờ tướng hãy chọn MCTS (Python)."
+    return None
+
+
+def ai_move(size, history, spec):
+    err = check_spec(size, spec)
+    if err:
+        return {"error": err}
     s = build_state(size, history)
     if s.result() != ONGOING:
         return {"error": "Ván đã kết thúc."}
@@ -132,11 +199,13 @@ def ai_move(size, history, spec):
         mv = agent.select_move(s.clone())
     dt = time.perf_counter() - t0
     info = getattr(agent, "info", {}) or {}
-    out = {"move": int(mv), "time": round(dt, 3), "agent": getattr(agent, "name", spec["type"]),
+    value = info.get("value")
+    out = {"move": int(mv), "name": s.move_str(int(mv)), "time": round(dt, 3),
+           "agent": getattr(agent, "name", spec["type"]),
            "nodes": info.get("nodes", getattr(agent, "nodes", None)),
-           "value": info.get("value")}
+           "value": round(value, 3) if isinstance(value, float) else value}
     if spec["type"] in ("mcts", "fast_mcts"):
-        out["table"] = root_table(agent, float(spec.get("c", 1.4)))
+        out["table"] = root_table(agent, float(spec.get("c", 1.4)), s)
         out["iterations"] = int(spec.get("iterations", 0))
     return out
 
@@ -163,6 +232,10 @@ def run_pytest(target):
 
 
 def run_match(size, spec_a, spec_b, n_games):
+    for spec in (spec_a, spec_b):
+        err = check_spec(size, spec)
+        if err:
+            return {"error": err}
     n_games = max(2, min(int(n_games), 400))
     make_game = lambda: build_state(size, [])                  # noqa: E731
     make_a = lambda sd: make_agent(spec_a, seed=sd)            # noqa: E731

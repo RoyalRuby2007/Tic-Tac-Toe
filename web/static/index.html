@@ -53,6 +53,20 @@
   .cell .n{position:absolute;right:3px;bottom:1px;font:500 10px var(--mono);color:var(--muted)}
   .cell .coord{position:absolute;left:3px;top:1px;font:10px var(--mono);color:#A7B0BA}
   #legend{font-size:12.5px;color:var(--muted);text-align:center;max-width:520px}
+  /* cờ tướng: mỗi ô là một giao điểm; quân là hình tròn có chữ Hán */
+  #board.xq{background:#E9D3A2;border-color:#B08A4E;gap:0}
+  .xq .cell{background:transparent;border:1px solid rgba(120,85,40,.35)}
+  .xq .cell.palace{background:rgba(176,138,78,.16)}
+  .xq .cell.river{border-bottom:3px solid #6F9BC4}
+  .xq .cell.riverB{border-top:3px solid #6F9BC4}
+  .xq .cell.last{box-shadow:inset 0 0 0 2px var(--ink)}
+  .xq .cell.sel{box-shadow:inset 0 0 0 3px #2E7D32}
+  .xq .cell.check .pc{box-shadow:0 0 0 3px var(--bad)}
+  .pc{width:82%;height:82%;border-radius:50%;display:flex;align-items:center;justify-content:center;
+      background:#FFF8E8;border:2px solid currentColor;font:600 22px "Noto Serif CJK SC","Songti SC",serif;line-height:1}
+  .pc.r{color:#B3261E} .pc.b{color:#1D1D1D}
+  .dot{width:26%;height:26%;border-radius:50%;background:rgba(46,125,50,.65)}
+  .cell .tgt{position:absolute;inset:6%;border-radius:50%;box-shadow:0 0 0 3px rgba(46,125,50,.75)}
   /* bảng */
   table{border-collapse:collapse;width:100%;font-size:13.5px}
   th,td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line)}
@@ -106,6 +120,7 @@
         <option value="3x3">3×3 — 3 quân thẳng hàng</option>
         <option value="9x9">9×9 — 5 quân thẳng hàng</option>
         <option value="15x15">15×15 — 5 quân thẳng hàng</option>
+        <option value="xiangqi">Cờ tướng — 10×9</option>
       </select>
       <div class="side X" id="sideX"></div>
       <div class="side O" id="sideO"></div>
@@ -160,6 +175,7 @@
       <label for="msize">Bàn cờ</label>
       <select id="msize">
         <option value="3x3">3×3</option><option value="9x9">9×9</option><option value="15x15">15×15</option>
+        <option value="xiangqi">Cờ tướng</option>
       </select>
       <div class="side X" id="sideA"></div>
       <div class="side O" id="sideB"></div>
@@ -167,6 +183,7 @@
       <input id="ngames" type="number" min="2" max="400" value="20">
       <div class="btns"><button class="btn primary" id="runMatch">Bắt đầu</button></div>
       <p class="note">Ví dụ kiểm tra nhanh: MCTS 2000 lần lặp vs Random trên 3×3 phải <b>không thua ván nào</b>; MCTS vs Minimax phải <b>hoà hết</b>.</p>
+      <p class="note">Cờ tướng chạy chậm: Alpha-Beta nhập độ sâu 1–2, MCTS để 100–300 lần lặp, và chỉ vài ván.</p>
     </div>
     <div class="panel">
       <h2>Kết quả (theo góc nhìn A)</h2>
@@ -183,6 +200,15 @@ const api = (path, body) => fetch(path, body ? {method:"POST", headers:{"Content
 const SYM = {1:"X", 2:"O"};
 const LABEL = {human:"Người", random:"Random", mcts:"MCTS (Python)", fast_mcts:"MCTS (Numba)", minimax:"Minimax", alphabeta:"Alpha-Beta"};
 let MODS = {};
+/* Cờ tướng: mã quân 1..7 = Đỏ, 9..15 = Đen; (mã & 7) = loại quân (xem uctlab/games/xiangqi.py) */
+const XQ_RED = {1:"帥",2:"仕",3:"相",4:"傌",5:"俥",6:"炮",7:"兵"};
+const XQ_BLACK = {1:"將",2:"士",3:"象",4:"馬",5:"車",6:"砲",7:"卒"};
+const XQ_NAME = {1:"Tướng",2:"Sĩ",3:"Tượng",4:"Mã",5:"Xe",6:"Pháo",7:"Tốt"};
+const isXQ = () => state && state.game === "xiangqi";
+/* Tên bên: X/O ở bàn m,n,k; Đỏ/Đen ở cờ tướng. Màu chữ dùng chung --x (bên 1) và --o (bên 2). */
+const sideName = p => isXQ() ? (p === 1 ? "Đỏ" : "Đen") : SYM[p];
+/* Tên một nước đi: cờ tướng lấy tên ICCS server gửi ("h2e2"), m,n,k là tên ô */
+const moveName = (m, nameFromServer) => nameFromServer || (state.names ? state.names[m] : String(m));
 
 /* ---------- tabs ---------- */
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
@@ -212,6 +238,7 @@ function agentPicker(el, title, allowHuman, def) {
 /* ---------- chơi ---------- */
 let size = "3x3", history = [], state = null, busy = false, paused = false, lastStats = null;
 let getX, getO;
+let xqSel = null;            // cờ tướng: ô của quân đang được chọn (null = chưa chọn)
 
 async function refresh() {
   state = await api("/api/state", {size, history});
@@ -221,6 +248,8 @@ async function refresh() {
 }
 
 function drawBoard() {
+  if (isXQ()) return drawXiangqi();
+  $("#board").classList.remove("xq");
   const n = state.size, cellPx = n === 3 ? 96 : n === 9 ? 52 : 36;
   const b = $("#board");
   b.style.gridTemplateColumns = `repeat(${n}, ${cellPx}px)`;
@@ -252,17 +281,65 @@ function drawBoard() {
   });
 }
 
+/* ---------- cờ tướng ----------
+   Bàn 10 hàng x 9 cột, ô (r, c) = chỉ số r*9 + c; hàng 0 ở trên (Đen), hàng 9 ở dưới (Đỏ).
+   Nước đi = từ*90 + tới. Người chơi bấm 2 lần: lần 1 chọn quân của mình (các ô đi được
+   hiện chấm xanh), lần 2 bấm ô đích. Bấm quân khác của mình thì đổi quân đang chọn. */
+function drawXiangqi() {
+  const px = 50, b = $("#board");
+  b.classList.add("xq");
+  b.style.gridTemplateColumns = `repeat(9, ${px}px)`;
+  b.style.gridAutoRows = px + "px";
+  b.style.fontSize = "";
+  const last = history.length ? history[history.length - 1] : null;
+  const lastSq = last === null ? [] : [Math.floor(last / 90), last % 90];
+  const targets = new Set(xqSel === null ? [] :
+    state.legal.filter(m => Math.floor(m / 90) === xqSel).map(m => m % 90));
+  const humanTurn = state.result === null && currentSpec().type === "human" && !busy;
+  b.innerHTML = "";
+  state.board.forEach((v, i) => {
+    const r = Math.floor(i / 9), col = i % 9;
+    const c = document.createElement("div");
+    const palace = col >= 3 && col <= 5 && (r <= 2 || r >= 7);
+    c.className = "cell" + (palace ? " palace" : "") + (r === 4 ? " river" : "") + (r === 5 ? " riverB" : "") +
+      (lastSq.includes(i) ? " last" : "") + (i === xqSel ? " sel" : "") + (i === state.check ? " check" : "");
+    c.setAttribute("role", "gridcell");
+    const kind = v & 7, red = v && v < 8;
+    c.setAttribute("aria-label", state.names[i] + (v ? ` ${XQ_NAME[kind]} ${red ? "Đỏ" : "Đen"}` : " trống"));
+    if (v) {
+      c.insertAdjacentHTML("beforeend", `<div class="pc ${red ? "r" : "b"}" title="${XQ_NAME[kind]} ${red ? "Đỏ" : "Đen"}">${(red ? XQ_RED : XQ_BLACK)[kind]}</div>`);
+      if (targets.has(i)) c.insertAdjacentHTML("beforeend", '<span class="tgt"></span>');   // ô đích có quân địch: vòng xanh
+    } else if (targets.has(i)) c.insertAdjacentHTML("beforeend", '<div class="dot"></div>');
+    if (r === 9 || r === 0) c.insertAdjacentHTML("beforeend", `<span class="coord">${state.names[i]}</span>`);
+    if (!humanTurn) c.classList.add("disabled");
+    else c.onclick = () => xqClick(i);
+    b.appendChild(c);
+  });
+}
+
+function xqClick(i) {
+  if (xqSel !== null && state.legal.includes(xqSel * 90 + i)) {   // lần bấm 2: đi nước
+    history.push(xqSel * 90 + i); xqSel = null; refresh(); return;
+  }
+  const canMove = state.legal.some(m => Math.floor(m / 90) === i); // quân của mình và còn nước đi
+  xqSel = canMove && i !== xqSel ? i : null;
+  drawXiangqi();
+}
+
 function drawStatus() {
   const r = state.result;
   let t;
-  if (r === null) t = `Lượt của <span style="color:var(--${state.player===1?"x":"o"})">${SYM[state.player]}</span> (${LABEL[currentSpec().type]})` + (busy ? ` &nbsp;<span class="spin"></span> đang nghĩ…` : "");
+  if (r === null) t = `Lượt của <span style="color:var(--${state.player===1?"x":"o"})">${sideName(state.player)}</span> (${LABEL[currentSpec().type]})` +
+                      (isXQ() && state.check !== null ? ` · <b style="color:var(--bad)">bị chiếu!</b>` : "") +
+                      (busy ? ` &nbsp;<span class="spin"></span> đang nghĩ…` : "");
   else if (r === 0) t = "Hoà";
-  else t = `<span style="color:var(--${r===1?"x":"o"})">${SYM[r]}</span> thắng`;
+  else t = `<span style="color:var(--${r===1?"x":"o"})">${sideName(r)}</span> thắng`;
   $("#status").innerHTML = t;
 }
 
 function drawLog() {
-  $("#log").innerHTML = history.map((m, i) => `${i+1}. ${SYM[i%2?2:1]} ${state.names[m]}`).join("<br>") || "—";
+  const name = (m, i) => isXQ() ? state.log[i] : state.names[m];
+  $("#log").innerHTML = history.map((m, i) => `${i+1}. ${sideName(i%2?2:1)} ${name(m, i)}`).join("<br>") || "—";
   $("#log").scrollTop = 1e9;
 }
 
@@ -286,27 +363,52 @@ async function maybeAI() {
 }
 
 function showStats(res) {
-  const name = m => state.names[m];
-  let meta = `${res.agent} chọn <b>${name(res.move)}</b> trong ${res.time}s`;
+  const name = (m, n) => moveName(m, n);
+  let meta = `${res.agent} chọn <b>${name(res.move, res.name)}</b> trong ${res.time}s`;
   if (res.nodes) meta += ` · ${Number(res.nodes).toLocaleString("vi-VN")} nút`;
   if (res.value !== undefined && res.value !== null) meta += ` · giá trị ${res.value}`;
   $("#statMeta").innerHTML = meta;
   if (!res.table) { $("#statTable").innerHTML = '<p class="note">Bảng N, W chỉ có với MCTS.</p>'; return; }
   const maxN = Math.max(...res.table.map(r => r.N));
   $("#statTable").innerHTML = `<table><thead><tr><th>Nước</th><th>N</th><th>W</th><th>W/N</th><th>UCT</th><th style="width:70px"></th></tr></thead><tbody>` +
-    res.table.slice(0, 15).map(r => `<tr class="${r.move===res.move?"pick":""}"><td>${name(r.move)}</td><td>${r.N}</td><td>${r.W}</td><td>${r.Q.toFixed(3)}</td><td>${r.UCT===null||!isFinite(r.UCT)?"∞":r.UCT.toFixed(3)}</td><td><div class="bar" style="width:${100*r.N/maxN}%"></div></td></tr>`).join("") +
+    res.table.slice(0, 15).map(r => `<tr class="${r.move===res.move?"pick":""}"><td>${name(r.move, r.name)}</td><td>${r.N}</td><td>${r.W}</td><td>${r.Q.toFixed(3)}</td><td>${r.UCT===null||!isFinite(r.UCT)?"∞":r.UCT.toFixed(3)}</td><td><div class="bar" style="width:${100*r.N/maxN}%"></div></td></tr>`).join("") +
     `</tbody></table>` + (res.table.length > 15 ? `<p class="note">Hiện 15/${res.table.length} nước có N lớn nhất.</p>` : "");
 }
 
-function newGame(h = []) { history = h; lastStats = null; $("#statMeta").textContent = "Chưa có nước nào của máy."; $("#statTable").innerHTML = ""; refresh(); }
+function newGame(h = []) { history = h; lastStats = null; xqSel = null; $("#statMeta").textContent = "Chưa có nước nào của máy."; $("#statTable").innerHTML = ""; refresh(); }
 
-$("#size").onchange = e => { size = e.target.value; $("#example").disabled = size !== "3x3"; newGame(); };
+/* Đổi bàn. Sang cờ tướng: đổi nhãn X/O thành Đỏ/Đen, và nếu bên máy đang là MCTS
+   2000 lần lặp (~13 s mỗi nước ở cờ tướng) thì đổi sang Alpha-Beta độ sâu 2 (~0,1 s). */
+function setSize(v) {
+  size = v;
+  $("#size").value = v;
+  const xq = v === "xiangqi";
+  $("#example").disabled = v !== "3x3";
+  $("#sideX b").textContent = xq ? "Đỏ — đi trước" : "X — đi trước";
+  $("#sideO b").textContent = xq ? "Đen — đi sau" : "O — đi sau";
+  $("#legend").textContent = xq
+    ? "Bấm một quân của mình (các ô đi được hiện chấm xanh), rồi bấm ô muốn đi. Tướng bị chiếu có viền đỏ. Tên nước đi theo ICCS, vd h2e2 = pháo đầu."
+    : LEGEND_MNK;
+  if (xq) for (const id of ["sideX", "sideO"]) {
+    const sel = $(`#${id}-t`);
+    if (["mcts", "fast_mcts"].includes(sel.value) && MODS.alphabeta) {
+      sel.value = "alphabeta"; sel.dispatchEvent(new Event("change"));
+    }
+    if (["minimax", "alphabeta"].includes(sel.value) && !$(`#${id}-d`).value) $(`#${id}-d`).value = 2;
+  }
+  newGame();
+}
+const LEGEND_MNK = $("#legend").textContent;
+$("#size").onchange = e => setSize(e.target.value);
 $("#newGame").onclick = () => newGame();
 $("#example").onclick = () => newGame([1, 0, 6, 4]);   // X b3, O a3, X a1, O b2 -> X đi
 $("#analyse").onclick = async () => {
   if (busy || !state || state.result !== null) return;
   const cur = currentSpec();
-  const spec = ["mcts","fast_mcts"].includes(cur.type) ? cur : {type: MODS.fast_mcts ? "fast_mcts" : "mcts", iterations: 2000, c: 1.4};
+  // Cờ tướng: không có MCTS Numba, và 2000 lần lặp quá chậm -> MCTS Python 300 lần lặp
+  const spec = ["mcts","fast_mcts"].includes(cur.type) && !(isXQ() && cur.type === "fast_mcts") ? cur
+             : isXQ() ? {type: "mcts", iterations: 300, c: 1.4}
+             : {type: MODS.fast_mcts ? "fast_mcts" : "mcts", iterations: 2000, c: 1.4};
   busy = true; drawStatus();
   const res = await api("/api/move", {size, history, agent: spec});
   busy = false;
@@ -319,7 +421,7 @@ $("#analyse").onclick = async () => {
 $("#pause").onclick = () => { paused = !paused; $("#pause").textContent = paused ? "Tiếp tục" : "Tạm dừng"; if (!paused) maybeAI(); };
 $("#undo").onclick = () => {
   if (busy || !history.length) return;
-  history.pop();
+  history.pop(); xqSel = null;
   // lùi tới khi tới lượt một người chơi thật (nếu có)
   const humanSide = [getX().type === "human" ? 1 : 0, getO().type === "human" ? 2 : 0].filter(Boolean);
   if (humanSide.length === 1 && history.length) {
@@ -368,7 +470,7 @@ $("#runMatch").onclick = async () => {
 /* ---------- khởi động ---------- */
 (async () => {
   MODS = await api("/api/modules");
-  const nice = {random:"Random", mcts:"MCTS", fast_mcts:"MCTS Numba", minimax:"Minimax", alphabeta:"Alpha-Beta", arena:"Arena"};
+  const nice = {random:"Random", mcts:"MCTS", fast_mcts:"MCTS Numba", minimax:"Minimax", alphabeta:"Alpha-Beta", arena:"Arena", mnk:"Luật m,n,k", xiangqi:"Cờ tướng"};
   $("#mods").innerHTML = Object.entries(nice).map(([k, v]) => `<span class="chip ${MODS[k] ? "on" : "off"}" title="${MODS[k] ? "đã có" : "chưa merge"}">${v}</span>`).join("");
   getX = agentPicker($("#sideX"), "X — đi trước", true, "human");
   getO = agentPicker($("#sideO"), "O — đi sau", true, "mcts");
@@ -376,9 +478,10 @@ $("#runMatch").onclick = async () => {
   getB = agentPicker($("#sideB"), "B", false, "random");
   $("#sideX").addEventListener("change", () => { drawBoard(); maybeAI(); });
   $("#sideO").addEventListener("change", () => { drawBoard(); maybeAI(); });
-  const files = ["test_smoke.py","test_mcts.py","test_mnk.py","test_eval.py","test_minimax.py","test_arena.py"];
+  const files = ["test_smoke.py","test_mcts.py","test_mnk.py","test_eval.py","test_minimax.py","test_arena.py","test_e1.py","test_xiangqi.py"];
   $("#target").insertAdjacentHTML("beforeend", files.map(f => `<option value="tests/${f}">${f}</option>`).join(""));
-  refresh();
+  // Máy chưa cài Numba: bàn m,n,k không chạy được -> mở thẳng cờ tướng
+  if (!MODS.mnk && MODS.xiangqi) setSize("xiangqi"); else refresh();
 })();
 </script>
 </body>

@@ -3,110 +3,192 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UCT Lab — kiểm tra trực quan</title>
+<title>UCT Lab — vở ô ly của nhóm</title>
+<link rel="stylesheet" href="fonts.css">
 <style>
+  /* "Vở ô ly": giấy kẻ ô kiểu vở học sinh, mực bi xanh cho X, mực đỏ cho O,
+     bút dạ quang vàng cho bản đồ nhiệt MCTS. */
+  body.xq{--x:#B3261E;--o:#1D1D1D}           /* cờ tướng: bên 1 là Đỏ, bên 2 là Đen */
   :root{
-    --bg:#F5F6F8; --panel:#FFFFFF; --ink:#16202B; --muted:#5C6773; --line:#D9DEE4;
-    --x:#1F4E8C; --o:#B4441F; --ok:#1E7A4F; --bad:#B3261E; --warn:#8A6A00;
-    --heat:31,78,140; --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+    --paper:#FAFBFF; --rule:#C9CEEC; --rule-thin:#E4E7F6; --margin:#E8707A;
+    --ink:#2A2D3A; --pencil:#6B6F82; --soft:#9095A8;
+    --x:#1E3FAE; --o:#C21F32; --ok:#1C7A46; --bad:#C21F32; --warn:#8A6A00;
+    --heat:255,205,0;                        /* bút dạ quang */
+    --hand:"Patrick Hand","Segoe Print","Comic Sans MS",cursive;
+    --body:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
+    --mono:var(--body);
+    --sq:32px;                               /* một ô lớn của vở ô ly */
+    --wobble:255px 14px 225px 14px/14px 225px 14px 255px;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);
-       font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
-  header{display:flex;align-items:center;gap:24px;padding:14px 24px;background:var(--panel);
-         border-bottom:1px solid var(--line);flex-wrap:wrap}
-  header h1{font-size:18px;margin:0;font-weight:650;letter-spacing:-.01em}
-  nav{display:flex;gap:4px}
-  nav button{border:0;background:none;padding:8px 14px;border-radius:6px;font:inherit;color:var(--muted);cursor:pointer}
-  nav button[aria-selected=true]{background:var(--ink);color:#fff}
-  nav button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--x);outline-offset:2px}
-  #mods{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px}
-  .chip{padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
-  .chip.on{border-color:var(--ok);color:var(--ok)}
-  .chip.on::before{content:"✓ "} .chip.off::before{content:"– "}
-  main{padding:20px 24px;max-width:1320px;margin:0 auto}
-  section[hidden]{display:none}
-  .grid{display:grid;grid-template-columns:290px minmax(0,1fr) 360px;gap:20px;align-items:start}
-  @media (max-width:1100px){.grid{grid-template-columns:1fr}}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
-  .panel h2{font-size:14px;margin:0 0 10px;font-weight:650}
-  label{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
-  select,input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff;color:var(--ink)}
-  .row{display:flex;gap:8px} .row>*{flex:1}
-  .btn{display:inline-block;padding:8px 13px;border-radius:6px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer;color:var(--ink)}
-  .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
-  .btn:disabled{opacity:.45;cursor:not-allowed}
-  .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-  .side{border-left:3px solid var(--line);padding-left:10px;margin-top:12px}
+  html{background:var(--paper)}
+  body{margin:0;color:var(--ink);font:15px/1.5 var(--body);font-variant-numeric:tabular-nums;
+       min-height:100vh;
+       background-color:var(--paper);
+       background-image:
+         linear-gradient(to right,var(--rule) 1px,transparent 1px),
+         linear-gradient(to bottom,var(--rule) 1px,transparent 1px),
+         linear-gradient(to bottom,var(--rule-thin) 1px,transparent 1px);
+       background-size:var(--sq) var(--sq),var(--sq) var(--sq),100% calc(var(--sq)/4)}
+  /* lề đỏ của vở */
+  body::before{content:"";position:fixed;top:0;bottom:0;left:64px;width:5px;
+               border-left:1.5px solid var(--margin);border-right:1.5px solid var(--margin);opacity:.7;pointer-events:none}
+  @media (max-width:700px){body::before{left:14px}}
+
+  /* ---------- đầu trang: nhãn vở ---------- */
+  header{display:grid;grid-template-columns:minmax(0,auto) 1fr;gap:18px 40px;align-items:end;
+         padding:28px 32px 8px 100px;max-width:1400px;margin:0 auto}
+  @media (max-width:900px){header{grid-template-columns:1fr;padding-left:40px}}
+  .nhan{position:relative;background:#fff;padding:14px 26px 12px;max-width:520px;
+        border:2px solid var(--x);border-radius:18px;box-shadow:0 0 0 5px #fff,0 0 0 6.5px var(--x);
+        transform:rotate(-1.2deg)}
+  .nhan h1{margin:0 0 4px;font:400 42px/1 var(--hand);color:var(--x);letter-spacing:.5px}
+  .nhan h1 small{font-size:22px;color:var(--pencil);margin-left:8px}
+  .nhan p{margin:2px 0;display:flex;gap:10px;align-items:baseline;font-size:13px;color:var(--pencil)}
+  .nhan p span{flex:none;width:72px}
+  .nhan p i{flex:1;font:400 19px/1.25 var(--hand);font-style:normal;color:var(--ink);
+            border-bottom:1.5px dotted var(--soft);padding:0 4px}
+  .tape{position:absolute;top:-13px;left:50%;width:86px;height:24px;margin-left:-43px;
+        background:rgba(255,230,140,.75);transform:rotate(3deg);border-left:1px dashed rgba(0,0,0,.08);border-right:1px dashed rgba(0,0,0,.08)}
+  .head-right{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding-bottom:6px}
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  nav button{position:relative;border:0;background:none;padding:4px 16px;font:400 24px var(--hand);color:var(--pencil);cursor:pointer}
+  nav button:hover{color:var(--ink)}
+  nav button[aria-selected=true]{color:var(--ink)}
+  /* tab đang chọn: khoanh bút chì */
+  nav button[aria-selected=true]::after{content:"";position:absolute;inset:-2px -2px 0 -4px;border:2px solid var(--o);
+        border-radius:52% 48% 55% 45%/60% 50% 50% 40%;transform:rotate(-3deg);pointer-events:none}
+  :focus-visible{outline:2.5px dashed var(--x);outline-offset:3px}
+  #mods{display:flex;gap:4px 14px;flex-wrap:wrap;font:400 16px var(--hand);color:var(--pencil)}
+  #mods::before{content:"Đã có trong repo:";color:var(--soft);margin-right:2px}
+  .chip.on{color:var(--ink)}
+  .chip.on::before{content:"☑ ";color:var(--ok)} .chip.off::before{content:"☐ "}
+  .chip.off{text-decoration:line-through;text-decoration-color:var(--soft)}
+
+  /* ---------- bố cục ---------- */
+  main{padding:18px 32px 40px 100px;max-width:1400px;margin:0 auto}
+  @media (max-width:700px){main{padding:14px 14px 32px 34px}}
+  [hidden]{display:none!important}
+  .grid{display:grid;grid-template-columns:280px minmax(0,1fr) 380px;gap:28px;align-items:start}
+  @media (max-width:1150px){.grid{grid-template-columns:1fr}}
+  .panel{padding:4px 2px}
+  .panel h2{font:400 25px/1.2 var(--hand);margin:0 0 6px;color:var(--ink);
+            text-decoration:underline wavy var(--o) 1.5px;text-underline-offset:6px;text-decoration-skip-ink:none}
+  label{display:block;font-size:12.5px;color:var(--pencil);margin:9px 0 2px}
+  /* ô nhập: kiểu "điền vào chỗ trống" */
+  select,input{width:100%;padding:4px 4px 3px;border:0;border-bottom:1.5px dotted var(--pencil);border-radius:0;
+               font:400 19px var(--hand);background:transparent;color:var(--x)}
+  select:hover,input:hover{border-bottom-style:solid}
+  select option{font-family:var(--body);font-size:14px;color:var(--ink)}
+  input[type=checkbox]{accent-color:var(--x);width:auto}
+  .row{display:flex;gap:12px} .row>*{flex:1;min-width:0}
+  .btn{display:inline-block;padding:5px 14px 4px;border:2px solid var(--ink);border-radius:var(--wobble);background:#fff;
+       font:400 19px var(--hand);cursor:pointer;color:var(--ink);transition:transform .12s}
+  .btn:hover:not(:disabled){transform:rotate(-1.5deg) translateY(-1px)}
+  .btn.primary{background:var(--x);border-color:var(--x);color:#fff}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .side{border-left:3px solid var(--soft);padding:2px 0 4px 12px;margin-top:16px}
   .side.X{border-color:var(--x)} .side.O{border-color:var(--o)}
-  .side b{font-size:13px}
-  /* bàn cờ */
-  #boardWrap{display:flex;flex-direction:column;align-items:center;gap:12px}
-  #status{font-size:16px;font-weight:600;min-height:24px;text-align:center}
-  #board{display:grid;background:var(--line);gap:1px;border:1px solid var(--line);user-select:none}
-  .cell{position:relative;background:#fff;display:flex;align-items:center;justify-content:center;
-        font-weight:700;cursor:pointer;transition:background-color .25s}
+  .side b{font:400 21px var(--hand)}
+  .side.X b{color:var(--x)} .side.O b{color:var(--o)}
+
+  /* ---------- bàn cờ m,n,k: vẽ bằng bút chì lên vở ---------- */
+  #boardWrap{max-width:100%;overflow-x:auto;display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:6px}
+  #status{font:400 28px/1.2 var(--hand);min-height:34px;text-align:center}
+  #board{display:grid;background:transparent;gap:0;user-select:none;padding:6px}
+  #board:not(.xq){border:0;padding:0;clip-path:inset(0 2px 2px 0)}   /* bỏ nét ngoài cùng như bàn caro vẽ tay */
+  .cell{position:relative;background:rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;
+        font-family:var(--hand);cursor:pointer;transition:background-color .25s;
+        border-right:2px solid var(--pencil);border-bottom:2px solid var(--pencil)}
+  #board:not(.xq) .cell{border-color:rgba(70,74,95,.55)}
   .cell.X{color:var(--x)} .cell.O{color:var(--o)}
   .cell.disabled{cursor:default}
-  .cell.last{box-shadow:inset 0 0 0 2px var(--ink)}
-  .cell.best{box-shadow:inset 0 0 0 3px var(--x)}
-  .cell .n{position:absolute;right:3px;bottom:1px;font:500 10px var(--mono);color:var(--muted)}
-  .cell .coord{position:absolute;left:3px;top:1px;font:10px var(--mono);color:#A7B0BA}
-  #legend{font-size:12.5px;color:var(--muted);text-align:center;max-width:520px}
-  /* cờ tướng: mỗi ô là một giao điểm; quân là hình tròn có chữ Hán */
-  #board.xq{background:#E9D3A2;border-color:#B08A4E;gap:0}
-  .xq .cell{background:transparent;border:1px solid rgba(120,85,40,.35)}
+  .cell:not(.disabled):not(.X):not(.O):hover{background:rgba(30,63,174,.07)}
+  /* nước vừa đi: khoanh bút chì */
+  .cell.last::after{content:"";position:absolute;inset:9%;border:2px solid var(--ink);opacity:.7;
+        border-radius:50% 45% 52% 48%/48% 52% 46% 54%;transform:rotate(-9deg);pointer-events:none}
+  .cell.best{outline:2.5px dashed var(--x);outline-offset:-6px}
+  .cell .n{position:absolute;right:3px;bottom:0;font:400 12px var(--hand);color:var(--pencil)}
+  .cell .coord{position:absolute;left:4px;top:1px;font:400 12px var(--hand);color:var(--soft)}
+  #legend{font:400 16px/1.35 var(--hand);color:var(--pencil);text-align:center;max-width:520px}
+
+  /* ---------- cờ tướng: giữ bàn gỗ ---------- */
+  #board.xq{background:#E9D3A2;border:2px solid #9C7440;gap:0;padding:0;
+            box-shadow:4px 5px 0 rgba(60,45,20,.18);transform:rotate(.4deg)}
+  .xq .cell{background:transparent;border:1px solid rgba(120,85,40,.35);font-family:var(--body)}
   .xq .cell.palace{background:rgba(176,138,78,.16)}
   .xq .cell.river{border-bottom:3px solid #6F9BC4}
   .xq .cell.riverB{border-top:3px solid #6F9BC4}
-  .xq .cell.last{box-shadow:inset 0 0 0 2px var(--ink)}
+  .xq .cell.last::after{inset:4%}
   .xq .cell.sel{box-shadow:inset 0 0 0 3px #2E7D32}
   .xq .cell.check .pc{box-shadow:0 0 0 3px var(--bad)}
+  .xq .cell .coord{color:#8C6A3C;font-size:11px}
   .pc{width:82%;height:82%;border-radius:50%;display:flex;align-items:center;justify-content:center;
-      background:#FFF8E8;border:2px solid currentColor;font:600 22px "Noto Serif CJK SC","Songti SC",serif;line-height:1}
+      background:#FFF8E8;border:2px solid currentColor;font:600 22px "Noto Serif CJK SC","Songti SC","SimSun",serif;line-height:1;
+      box-shadow:0 2px 0 rgba(0,0,0,.18)}
   .pc.r{color:#B3261E} .pc.b{color:#1D1D1D}
   .dot{width:26%;height:26%;border-radius:50%;background:rgba(46,125,50,.65)}
   .cell .tgt{position:absolute;inset:6%;border-radius:50%;box-shadow:0 0 0 3px rgba(46,125,50,.75)}
-  /* bảng */
+
+  /* ---------- bảng: như bài giải trong vở ---------- */
   table{border-collapse:collapse;width:100%;font-size:13.5px}
-  th,td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line)}
+  th,td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--rule)}
   th:first-child,td:first-child{text-align:left}
-  th{font-weight:600;color:var(--muted);font-size:12.5px}
-  td{font-family:var(--mono);font-size:12.5px}
-  tr.pick td{background:rgba(var(--heat),.08);font-weight:700}
-  .bar{height:6px;background:rgba(var(--heat),.75);border-radius:3px}
-  .meta{font-size:13px;color:var(--muted);margin:4px 0 10px}
-  .note{font-size:12.5px;color:var(--muted);margin-top:10px}
-  .err{color:var(--bad);white-space:pre-wrap;font:12px var(--mono)}
-  #log{max-height:180px;overflow:auto;font:12px var(--mono);color:var(--muted)}
-  /* test */
-  .sum{padding:10px 14px;border-radius:8px;font-weight:600;margin-bottom:12px}
-  .sum.ok{background:#E7F4EC;color:var(--ok)} .sum.bad{background:#FBEAE8;color:var(--bad)}
-  .tfile{margin:12px 0 4px;font:600 13px var(--mono)}
-  .t{display:flex;gap:8px;align-items:baseline;font:12.5px var(--mono);padding:2px 0}
-  .pill{font:600 11px var(--mono);padding:1px 7px;border-radius:4px;color:#fff;min-width:58px;text-align:center}
-  .pill.PASSED{background:var(--ok)} .pill.FAILED,.pill.ERROR{background:var(--bad)} .pill.SKIPPED{background:var(--muted)}
+  th{font:400 17px var(--hand);color:var(--pencil)}
+  td{font-size:13px}
+  td:first-child{font:400 17px var(--hand);color:var(--x)}
+  tr.pick td{background:rgba(var(--heat),.45);font-weight:600}
+  .bar{height:9px;background:rgba(var(--heat),.85);border-radius:2px 6px 3px 7px;transform:skewX(-12deg)}
+  .meta{font-size:13.5px;color:var(--pencil);margin:4px 0 10px}
+  .meta b{color:var(--ink)}
+  .note{font-size:12.5px;color:var(--pencil);margin-top:12px;line-height:1.5}
+  .err{color:var(--bad);white-space:pre-wrap;font:13px var(--body)}
+  #log{max-height:190px;overflow:auto;font:400 17px/1.3 var(--hand);color:var(--ink);columns:2;column-gap:18px}
+  @media (max-width:500px){#log{columns:1}}
+
+  /* ---------- kiểm tra: lời phê ---------- */
+  .sum{display:inline-block;padding:6px 18px;font:400 28px var(--hand);margin-bottom:12px;
+       border:2.5px solid currentColor;border-radius:var(--wobble);transform:rotate(-2deg)}
+  .sum.ok{color:var(--ok)} .sum.bad{color:var(--bad)}
+  .tfile{margin:14px 0 4px;font:400 19px var(--hand);color:var(--ink)}
+  .t{display:flex;gap:10px;align-items:baseline;font-size:12.5px;padding:2px 0;border-bottom:1px solid var(--rule-thin)}
+  .pill{font:400 15px var(--hand);padding:0 6px;min-width:56px;text-align:center;border:1.5px solid currentColor;border-radius:var(--wobble);flex:none}
+  .pill.PASSED{color:var(--ok)} .pill.FAILED,.pill.ERROR{color:var(--bad);transform:rotate(-3deg)} .pill.SKIPPED{color:var(--pencil)}
   .t .m{color:var(--bad)}
-  details pre{white-space:pre-wrap;font:11.5px var(--mono);background:#F0F2F5;padding:10px;border-radius:6px;max-height:420px;overflow:auto}
-  .two{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+  details pre{white-space:pre-wrap;font:12px/1.45 ui-monospace,Consolas,monospace;background:#fff;border:1px solid var(--rule);padding:10px;max-height:420px;overflow:auto}
+  .two{display:grid;grid-template-columns:340px minmax(0,1fr);gap:32px;align-items:start}
   @media (max-width:900px){.two{grid-template-columns:1fr}}
-  .wdl{display:flex;height:30px;border-radius:6px;overflow:hidden;font:600 13px var(--mono);color:#fff;margin:10px 0}
+  /* tỉ số đấu: thanh mực */
+  .wdl{display:flex;height:32px;overflow:hidden;font:400 19px var(--hand);color:#fff;margin:10px 0;
+       border:2px solid var(--ink);border-radius:var(--wobble)}
   .wdl div{display:flex;align-items:center;justify-content:center;min-width:0}
-  .wdl .w{background:var(--ok)} .wdl .d{background:#8A94A0} .wdl .l{background:var(--bad)}
-  .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px}
+  .wdl .w{background:var(--ok)} .wdl .d{background:var(--soft)} .wdl .l{background:var(--bad)}
+  .spin{display:inline-block;width:15px;height:15px;border:2px solid var(--rule);border-top-color:var(--x);border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px}
   @keyframes s{to{transform:rotate(360deg)}}
-  @media (prefers-reduced-motion:reduce){.spin{animation:none}.cell{transition:none}}
+  footer{max-width:1400px;margin:0 auto;padding:6px 32px 28px 100px;font:400 17px var(--hand);color:var(--soft)}
+  footer a{color:var(--pencil)}
+  @media (max-width:700px){footer{padding-left:34px}}
+  @media (prefers-reduced-motion:reduce){.spin{animation:none}.cell,.btn{transition:none}.btn:hover:not(:disabled){transform:none}}
 </style>
 </head>
 <body>
 <header>
-  <h1>UCT Lab</h1>
-  <nav role="tablist">
-    <button role="tab" aria-selected="true" data-tab="play">Chơi</button>
-    <button role="tab" aria-selected="false" data-tab="test">Kiểm tra</button>
-    <button role="tab" aria-selected="false" data-tab="match">Đấu thử</button>
-  </nav>
-  <div id="mods" aria-label="Module đã có trong repo"></div>
+  <div class="nhan">
+    <span class="tape" aria-hidden="true"></span>
+    <h1>UCT Lab <small>vở ô ly</small></h1>
+    <p><span>Họ và tên</span><i>Hoàng Gia, Tiến Thành, Thảo Hương</i></p>
+    <p><span>Môn</span><i>Trí tuệ nhân tạo, 2026–2027</i></p>
+    <p><span>Trường</span><i>ĐH Công nghệ, ĐHQG Hà Nội</i></p>
+  </div>
+  <div class="head-right">
+    <nav role="tablist">
+      <button role="tab" aria-selected="true" data-tab="play">Chơi</button>
+      <button role="tab" aria-selected="false" data-tab="test">Kiểm tra</button>
+      <button role="tab" aria-selected="false" data-tab="match">Đấu thử</button>
+    </nav>
+    <div id="mods" aria-label="Module đã có trong repo"></div>
+  </div>
 </header>
 
 <main>
@@ -137,7 +219,7 @@
     <div id="boardWrap">
       <div id="status" aria-live="polite"></div>
       <div id="board" role="grid"></div>
-      <div id="legend">Ô có nền xanh: MCTS đã thăm nhiều lần (số nhỏ ở góc là N). Viền đậm: nước MCTS chọn — luôn là ô có N lớn nhất.</div>
+      <div id="legend">Tô dạ quang càng đậm, MCTS thăm ô đó càng nhiều (số nhỏ ở góc là N). Khung nét đứt: nước MCTS chọn, luôn là ô có N lớn nhất. Vòng bút chì: nước vừa đi.</div>
     </div>
 
     <div class="panel">
@@ -193,6 +275,7 @@
   </div>
 </section>
 </main>
+<footer>Bài tập lớn giữa kỳ. Mã nguồn, report và số liệu: <a href="https://github.com/RoyalRuby2007/Tic-Tac-Toe">github.com/RoyalRuby2007/Tic-Tac-Toe</a></footer>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -389,6 +472,7 @@ function setSize(v) {
   size = v;
   $("#size").value = v;
   const xq = v === "xiangqi";
+  document.body.classList.toggle("xq", xq);
   $("#example").disabled = v !== "3x3";
   $("#sideX b").textContent = xq ? "Đỏ — đi trước" : "X — đi trước";
   $("#sideO b").textContent = xq ? "Đen — đi sau" : "O — đi sau";

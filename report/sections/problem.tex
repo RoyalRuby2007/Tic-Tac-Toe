@@ -1,0 +1,35 @@
+% Owner: Tiến Thành
+% Dàn ý:
+%   (1) Trò chơi (m,n,k): bàn m x n, X và O luân phiên đặt quân; ai có >= k quân
+%       liên tiếp (ngang, dọc, chéo) thì thắng; hết ô là hoà (DECISIONS.md #2)
+%   (2) Hình thức: trạng thái = (bàn, người đến lượt); nước đi = ô trống; điểm của
+%       ván 1 / 0.5 / 0 (DECISIONS.md #4)
+%   (3) Các bàn: 3x3 k=3 (giải được, hoà), 9x9 k=5 (thí nghiệm), 15x15 k=5 (demo)
+%   (4) Độ lớn cây: 3x3 đủ 549 946 nút; 9x9 có 81 nước đầu nên phải cắt độ sâu;
+%       độ phức tạp các trò chơi~\cite{allis1994}. Cờ tướng (bonus): luật, perft
+An $(m,n,k)$ game is played on an $m\times n$ board by two players, X and
+O, who alternately place a stone on an empty cell; X moves first. A player
+who gets at least $k$ stones in a row, horizontally, vertically or
+diagonally, wins at once; if the board fills up without such a line the
+game is a draw. A state is a pair (board, player to move), the legal moves
+are the empty cells, and a finished game scores 1 for the winner, 0 for the
+loser and 0.5 each for a draw. Tic-tac-toe is the $(3,3,3)$ game; its value
+is a draw, and its full game tree from the empty board has 549{,}946 nodes.
+Five-in-a-row on $9\times9$ (the $(9,9,5)$ game) is our main larger test
+bed: it offers 81 first moves, so neither Minimax nor Alpha-Beta can search
+it to the end and both need a depth limit and an evaluation function. The
+web demo also plays on $15\times15$, where five-in-a-row (Go-Moku) is known
+to be a first-player win~\cite{allis1994}.
+
+\textbf{Xiangqi} (Chinese chess) is played on 10 ranks and 9 files with
+the usual pieces and rules: the general and advisors stay in the palace,
+the elephant cannot cross the river and is blocked at the eye, the horse is
+blocked at the leg, the cannon captures by jumping exactly one piece, the
+soldier moves sideways after the river, the two generals may not face each
+other on an open file, and a side with no legal move loses. To keep games
+finite we declare a draw after 200 plies, after 120 plies without a
+capture, or when neither side has an attacking piece left. A move is
+encoded as $\mathit{from}\cdot 90+\mathit{to}$. The move generator
+reproduces the standard perft counts 44, 1{,}920, 79{,}666 and 3{,}290{,}240
+from the initial position at depths 1 to 4, and fixed counts for
+four middle-game positions; all are unit tests in the repository.

@@ -1,0 +1,163 @@
+% Owner: E1 + cờ tướng: Tiến Thành; E2-E5: Hoàng Gia; E6: Hoàng Gia + Thảo Hương (rollout heuristic)
+% Dàn ý (mỗi thí nghiệm một \subsection, số liệu lấy từ results/*.json):
+%   E1 (Tiến Thành): bảng số nút 3x3 toàn cây và 9x9 độ sâu 1-5 (report/tables/)
+%   E2 (Hoàng Gia): bảng thắng/hoà/thua của MCTS với Random và Minimax (3x3, 9x9);
+%     từ bao nhiêu iteration thì hết thua
+%   E3 (Hoàng Gia): đồ thị điểm theo iteration, mỗi c một đường (report/figures/)
+%   E4, E5 (Hoàng Gia): bảng W, N, W/N ở gốc thế cờ ví dụ; chọn max N vs max W/N
+%   E6 (Hoàng Gia + Thảo Hương): rollout ngẫu nhiên / heuristic / value function,
+%     cùng iteration và cùng thời gian
+%   Cờ tướng (Tiến Thành): perft độ sâu 1-4; MCTS vs Alpha-Beta >= 50 ván
+\subsection{E1: Nodes Searched by Minimax and Alpha-Beta}
+% Owner: Tiến Thành. Số liệu: results/e1_nodes.json (experiments/e1_nodes.py)
+\input{tables/e1_3x3}
+\input{tables/e1_9x9}
+On the empty $3\times3$ board, Minimax visits 549{,}945 nodes (549{,}946
+with the root) and confirms that the game is a draw
+(Table~\ref{tab:e1-3x3}). Pruning alone cuts this 26-fold; move ordering
+and the transposition table each give a further reduction of about
+$4\times$, and together they reach 1{,}910 nodes, $288\times$ fewer than
+Minimax, with the same value. On $9\times9$ with $k=5$
+(Table~\ref{tab:e1-9x9}) the gap grows with depth: at $d=3$ ordered
+Alpha-Beta visits 8{,}697 nodes against 378{,}505 for Minimax. The
+transposition table has no effect up to $d=3$: two move orders can first
+reach the same position after three plies, and at $d=3$ such positions
+are leaves, which are evaluated before the table is probed. From $d=4$
+it reduces ordered Alpha-Beta a further $1.5$--$1.6\times$.
+
+\subsection{E2: Does MCTS Never Lose at Tic-Tac-Toe?}
+% Owner: Hoàng Gia. Số liệu: results/e2_never_lose.json (experiments/e2_never_lose.py)
+\input{tables/e2}
+Matches alone are a weak test: an opponent may never enter the positions
+where MCTS errs. We therefore check MCTS in three ways
+(Table~\ref{tab:e2}). (i) Every one of the 4{,}520 reachable non-terminal
+positions is solved by negamax, and a move is a blunder if it lowers the
+game-theoretic value. (ii) MCTS is fixed as one player while the opponent
+tries every legal move at every turn; we count the lost leaves of this
+strategy tree. (iii) 100 games each against Minimax and Random. From
+1{,}000 iterations MCTS draws all 100 games against Minimax and loses
+none to Random, yet the strategy tree still contains 5 lost leaves
+(as O, over 10 seeds) and 87 blunders remain. Only from 2{,}000 iterations
+are both counts zero for all 10 seeds, so this is the budget at which
+our MCTS never loses at Tic-Tac-Toe.
+
+\subsection{E3: Exploration Constant and Budget}
+% Owner: Hoàng Gia. Số liệu: results/e3_c*_it*.json (experiments/e3_c_sweep.py)
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/e3}
+\caption{E3: score of FastMCTS$(c,n)$ against a fixed
+FastMCTS$(c=1.4,\,1000)$ on $9\times9$, $k=5$; 100 games per point,
+colours alternated; bars are 95\% intervals.}
+\label{fig:e3}
+\end{figure}
+\input{tables/e3}
+Fig.~\ref{fig:e3} and Table~\ref{tab:e3} show the score against a fixed
+opponent. More iterations help for every $c$: from 0.00--0.05 at 100
+iterations to 0.87--0.98 at 5{,}000. The smallest constant, $c=0.5$, is
+best at every budget, and the gap to $c=2.0$ is outside the 95\%
+intervals at 200 iterations (0.23 vs.\ 0.02). The point
+$(c=1.4,\,1000)$ is the opponent playing itself and should score 0.5; it
+scores $0.39\pm0.10$ with seed 0, while seeds 1--4 give 191 wins in 400
+games (0.48), so we read the 0.39 as sampling noise. Differences of less
+than about 0.1 between neighbouring curves are within this noise.
+
+\subsection{E4: Statistics at the Root}
+% Owner: Hoàng Gia. Số liệu: results/e4_e5.json (experiments/e4_e5.py)
+\input{tables/e4}
+In the example position (X to move) MCTS picks c1, the only move that
+does not lose (Table~\ref{tab:e4}). After 1{,}000 iterations c1 has
+$N=800$ and $W/N=0.61$; every other move has $N\le53$ and
+$W/N\le0.23$. The UCT values of all children end almost equal (0.732 to
+0.736): Selection always visits the child with the largest UCT value, which
+raises its $N$ and lowers its bonus until the values meet. A child is
+therefore visited often exactly when its $W/N$ stays high, so $N$ already
+ranks the moves.
+
+\subsection{E5: Final Move by Visits or by Win Rate}
+\input{tables/e5}
+Table~\ref{tab:e5} compares the two rules. On $3\times3$ they make the
+same number of blunders from 500 iterations on (58 and 58, then 18 and
+17, then 0 and 0). On $9\times9$ the max-$W/N$ agent beats the max-$N$
+agent at 100 and 200 iterations (scores 0.68 and 0.66), while from 500
+iterations the scores lie between 0.43 and 0.59, within about 0.1 of 0.5.
+The low-budget gap comes from ties: with 100 iterations and 61 to 79 legal
+moves most children are visited once or twice, and in 57 of 60 mid-game
+positions several children share the largest $N$. Our implementation then
+takes the first child expanded, which is a random choice, while $W/N$
+still separates the children. With 5{,}000 iterations the largest $N$ is
+tied in only 2 positions and the two rules pick different moves in 1 of
+60. So max $N$ is no worse once the budget is large enough for the counts
+to differ; below that, ties should be broken by $W/N$.
+
+\subsection{E6: Better Rollouts or No Rollouts}
+% Owner: Hoàng Gia + Thảo Hương. Số liệu: results/e6_value.json (experiments/e6_value.py)
+\input{tables/e6}
+Table~\ref{tab:e6} compares the simulation step. With the same 1{,}000
+iterations, better playouts win more: 0.47 for random, 0.64 for heuristic
+and 0.80 for pattern rollouts. But they are 18 and 54 times slower
+(14{,}669 and 4{,}835 iterations per second against 262{,}649). Given the
+time that random rollouts need for 5{,}000 iterations (about 20\,ms per
+move), heuristic and pattern rollouts get only 212 and 86 iterations and
+score 0.29 and 0.08, while random scores 0.91. The value function wins
+on both counts: it scores 0.98 with 1{,}000 iterations and is 1.6 times
+faster than a random rollout, because it reads the board once instead of
+playing to the end; in the same time it runs 6{,}935 iterations and wins
+all 100 games.
+
+\subsection{Variants of the Selection Rule}
+% Owner: Hoàng Gia. Số liệu: results/b1_bandit.json, results/b2_uct_variants.json
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/b1_bandit}
+\caption{Pseudo-regret on two Bernoulli bandits (easy: arms 0.9, 0.6;
+hard: 0.55 and nine arms of 0.45), mean of 100 runs, log time axis.}
+\label{fig:b1}
+\end{figure}
+\input{tables/b2}
+Fig.~\ref{fig:b1} tests the two parts of UCB1 on bandits. Without the
+logarithm the bonus $\sqrt{2t/n}$ keeps growing, so every arm is played a
+constant fraction of the time and the regret grows linearly (12{,}782
+after $10^5$ plays on the easy problem, against 70 for UCB1). Without the
+square root the bonus shrinks faster and the regret is lower (24 and 211
+against 70 and 1{,}532); UCB1-Tuned, which scales the bonus by the
+observed variance, is best on the easy problem (9.3). UCB1 stays below its
+proven bound (308 and 8{,}293). In the tree (Table~\ref{tab:b2}) the
+order is the same: dropping the logarithm is worst (0.35 and 0.19),
+dropping the square root is slightly better than UCB1 (0.65 against 0.56
+at $c=0.5$), and the gaps between UCB1, no square root and UCB1-Tuned are
+within the 95\% intervals. The two rules that add knowledge win clearly:
+PUCT, whose prior comes from the pattern score, scores 0.95 and 1.00 even
+though it runs 38\% fewer iterations per second, and RAVE scores 0.89 and
+0.80.
+
+\subsection{E7: MCTS against Alpha-Beta on $9\times9$}
+% Owner: Hoàng Gia. Số liệu: results/e7_gomoku_wdl.json (experiments/e7_gomoku_wdl.py)
+\input{tables/e7}
+Table~\ref{tab:e7} gives the win--draw--loss record of MCTS against the
+classical players. Every MCTS wins 99 to 100 of 100 games against Random,
+but with random rollouts it wins at most 1 of 100 games against depth-2
+Alpha-Beta, even with 20{,}000 iterations (about 74\,ms per move against
+7.6\,ms). Pattern rollouts do not help at equal iterations: 0 wins against
+both depths. The value function does: with 5{,}000 iterations (15\,ms per
+move) MCTS takes 13 wins and 25 draws from depth 2 and 30 wins from
+depth 3. All MCTS agents do better against depth 3 than against depth 2.
+This is not a defect of our depth-3 search: in a direct match depth 3
+scores only 29--30--41 against depth 2. We suspect that the window
+evaluation is too optimistic at odd depth, where the leaves follow one's
+own move, but we did not test this.
+
+\subsection{Xiangqi: MCTS against Alpha-Beta}
+% Owner: Tiến Thành. Số liệu: results/xq_*.json (experiments/xiangqi_match.py)
+\input{tables/xiangqi}
+Table~\ref{tab:xiangqi} shows 50 games per match. Quiescence search pays
+off at equal depth: Alpha-Beta with it loses only 2 and 3 of 50 games to the
+plain search at depth 1 and 2 (47--1--2 and 28--19--3). MCTS uses the
+Python version, because random playouts in Xiangqi last up to 200 plies;
+with 100 iterations it needs about 0.7--0.8\,s per move. It beats a random
+player (27 wins, 20 draws, 3 losses; all 20 draws stop at the 200-ply
+limit), but against Alpha-Beta at depth 1 with quiescence it loses 49 of
+50 games, although it thinks about 150 times longer per move (0.81\,s
+against 0.005\,s). Xiangqi is decided by short tactical sequences, which a
+full-width search with captures sees exactly and random playouts rarely
+play correctly.

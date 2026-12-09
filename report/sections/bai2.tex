@@ -1,0 +1,37 @@
+% Owner: Thảo Hương
+% Số liệu: results/bai2_hotpot.json (experiments/bai2_hotpot.py), test: tests/test_hotpot.py
+\textbf{Problem.} A hot-pot restaurant has one stove. Orders arrive over
+time; each names a broth, and a broth has a fixed cooking time (Nam 2,
+Thao moc 3, Tom Yum 4 minutes). Unlike classic single-machine scheduling,
+two waiting orders of the \emph{same} broth may be cooked together as one
+batch in the time of one. Whenever the stove is free, the kitchen picks the
+next batch among the orders that have already arrived. The goal is a short
+time from order to served dish.
+
+\textbf{Search model.} For the orders waiting now, a state is the set of
+orders not yet cooked (a bit mask); an action is a batch of one order or two
+orders with the same broth. Cooking a batch of duration $d$ makes every
+order still waiting wait $d$ more minutes, so the action costs $d$ times the
+number of waiting orders, and the path cost is the sum of the completion
+times of the waiting orders. A*~\cite{hart1968} searches this graph with
+$h(S)=\sum_{i\in S} d_i$: every order still waiting finishes at least its
+own cooking time later, so $h$ never overestimates. It is also
+consistent, because a batch of duration $d$ lowers $h$ by $d$ or $2d$ and
+costs $d\,|S|$ with $|S|\ge 2$ whenever two orders are cooked. The kitchen
+cooks the first batch of the optimal plan, then plans again when the stove
+is free (A* sees only orders that have arrived). We compare it with FIFO
+(oldest order first) and SPT (shortest cooking time first); both also pair
+their chosen order with the oldest waiting order of the same broth.
+
+\textbf{Results.} A* is correct: in 300 random static queues of up to 8
+orders, cooking its first batch and then the rest optimally always matches
+the optimum found by exhaustive search. Table~\ref{tab:bai2} reports 30
+streams of 40 orders for each arrival rate. A* has the lowest mean time at
+every rate (4.63, 6.43 and 10.96 minutes against 4.93, 7.22 and 12.39 for
+FIFO). SPT is worse than FIFO at the two higher rates because it keeps
+postponing Tom Yum orders. The price of A* is fairness and time: its worst
+order waits longer than with FIFO (46 against 34 minutes at 0.8 orders per
+minute), and one decision takes 70\,ms for 14 waiting orders, growing
+exponentially with the queue. A real kitchen would therefore plan over the
+oldest orders only and cap the waiting time of any order.
+\input{tables/bai2}

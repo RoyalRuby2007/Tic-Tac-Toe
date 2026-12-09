@@ -1,0 +1,189 @@
+{
+ "rows": [
+  {
+   "rollout": "random",
+   "iterations": 1000,
+   "opponent": "Random",
+   "wins": 99,
+   "draws": 0,
+   "losses": 1,
+   "ms_mcts": 3.780945486733739,
+   "ms_opp": 0.02718136364301019
+  },
+  {
+   "rollout": "random",
+   "iterations": 1000,
+   "opponent": "AB d2",
+   "wins": 0,
+   "draws": 0,
+   "losses": 100,
+   "ms_mcts": 3.9952405154041712,
+   "ms_opp": 9.93448325324365
+  },
+  {
+   "rollout": "random",
+   "iterations": 1000,
+   "opponent": "AB d3",
+   "wins": 0,
+   "draws": 0,
+   "losses": 100,
+   "ms_mcts": 4.050061621275861,
+   "ms_opp": 70.78148736345436
+  },
+  {
+   "rollout": "random",
+   "iterations": 5000,
+   "opponent": "Random",
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "ms_mcts": 20.175694557898318,
+   "ms_opp": 0.05355288618094216
+  },
+  {
+   "rollout": "random",
+   "iterations": 5000,
+   "opponent": "AB d2",
+   "wins": 1,
+   "draws": 0,
+   "losses": 99,
+   "ms_mcts": 19.928109882757887,
+   "ms_opp": 9.318897086688098
+  },
+  {
+   "rollout": "random",
+   "iterations": 5000,
+   "opponent": "AB d3",
+   "wins": 0,
+   "draws": 0,
+   "losses": 100,
+   "ms_mcts": 20.203691252804724,
+   "ms_opp": 70.22012328765761
+  },
+  {
+   "rollout": "random",
+   "iterations": 20000,
+   "opponent": "Random",
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "ms_mcts": 82.66878414201753,
+   "ms_opp": 0.0691080415789113
+  },
+  {
+   "rollout": "random",
+   "iterations": 20000,
+   "opponent": "AB d2",
+   "wins": 1,
+   "draws": 10,
+   "losses": 89,
+   "ms_mcts": 73.54130346189008,
+   "ms_opp": 7.617558847504004
+  },
+  {
+   "rollout": "random",
+   "iterations": 20000,
+   "opponent": "AB d3",
+   "wins": 21,
+   "draws": 2,
+   "losses": 77,
+   "ms_mcts": 79.65188844219382,
+   "ms_opp": 66.50664043488727
+  },
+  {
+   "rollout": "pattern",
+   "iterations": 1000,
+   "opponent": "Random",
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "ms_mcts": 108.61560839270318,
+   "ms_opp": 0.04203193793528557
+  },
+  {
+   "rollout": "pattern",
+   "iterations": 1000,
+   "opponent": "AB d2",
+   "wins": 0,
+   "draws": 0,
+   "losses": 100,
+   "ms_mcts": 222.61683390553884,
+   "ms_opp": 9.835725807228442
+  },
+  {
+   "rollout": "pattern",
+   "iterations": 1000,
+   "opponent": "AB d3",
+   "wins": 0,
+   "draws": 0,
+   "losses": 100,
+   "ms_mcts": 217.17129391016266,
+   "ms_opp": 70.79807255468467
+  },
+  {
+   "rollout": "value",
+   "iterations": 1000,
+   "opponent": "Random",
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "ms_mcts": 2.092901428383019,
+   "ms_opp": 0.022944528004397096
+  },
+  {
+   "rollout": "value",
+   "iterations": 1000,
+   "opponent": "AB d2",
+   "wins": 4,
+   "draws": 12,
+   "losses": 84,
+   "ms_mcts": 3.059078255549368,
+   "ms_opp": 7.854123429523395
+  },
+  {
+   "rollout": "value",
+   "iterations": 1000,
+   "opponent": "AB d3",
+   "wins": 14,
+   "draws": 1,
+   "losses": 85,
+   "ms_mcts": 2.852548240136442,
+   "ms_opp": 57.86586636425966
+  },
+  {
+   "rollout": "value",
+   "iterations": 5000,
+   "opponent": "Random",
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "ms_mcts": 12.572596025600614,
+   "ms_opp": 0.041164735326013786
+  },
+  {
+   "rollout": "value",
+   "iterations": 5000,
+   "opponent": "AB d2",
+   "wins": 13,
+   "draws": 25,
+   "losses": 62,
+   "ms_mcts": 14.774441299145337,
+   "ms_opp": 6.8758985995493775
+  },
+  {
+   "rollout": "value",
+   "iterations": 5000,
+   "opponent": "AB d3",
+   "wins": 30,
+   "draws": 4,
+   "losses": 66,
+   "ms_mcts": 14.96908910009181,
+   "ms_opp": 58.56489011928537
+  }
+ ],
+ "ab_d3_vs_d2": {
+  "wins": 29,
+  "draws": 30,
+  "losses": 41
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "rows": [
+  {
+   "seed": 1,
+   "wins": 47,
+   "draws": 0,
+   "losses": 53
+  },
+  {
+   "seed": 2,
+   "wins": 51,
+   "draws": 0,
+   "losses": 49
+  },
+  {
+   "seed": 3,
+   "wins": 46,
+   "draws": 0,
+   "losses": 54
+  },
+  {
+   "seed": 4,
+   "wins": 47,
+   "draws": 0,
+   "losses": 53
+  }
+ ],
+ "wins": 191,
+ "games": 400,
+ "score": 0.4775
+}

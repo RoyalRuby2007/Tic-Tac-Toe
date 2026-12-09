@@ -1,0 +1,32 @@
+% Owner: Thảo Hương
+Two-player games with perfect information are the classical test bed for
+search. Minimax with Alpha-Beta pruning~\cite{knuth1975} searches the game
+tree to a fixed depth and needs an evaluation function at the leaves.
+Monte Carlo Tree Search (MCTS)~\cite{coulom2006,browne2012} needs no such
+function: it grows the tree selectively and estimates the value of a
+position by playing random games from it. Its best-known form, UCT, treats
+the choice of a child at each node as a multi-armed bandit and applies the
+UCB1 rule~\cite{auer2002,kocsis2006}. Replacing random playouts by a learned
+value function was a key step in AlphaGo~\cite{silver2016}.
+
+We implement both families and compare them on Tic-Tac-Toe ($3\times3$,
+three in a row) and on five in a row on a $9\times9$ board, and we ask:
+\begin{itemize}
+\item[RQ1] How many nodes do pruning, move ordering and a transposition
+table save over plain Minimax? (E1)
+\item[RQ2] From which budget does MCTS never lose at Tic-Tac-Toe? (E2)
+\item[RQ3] How do the exploration constant $c$ and the budget interact? (E3)
+\item[RQ4] Should the final move be the most visited child or the one with
+the best win rate? (E4, E5)
+\item[RQ5] How much do better playouts, or no playouts at all, help? (E6,
+rollout quality)
+\item[RQ6] How does MCTS fare against Alpha-Beta on $9\times9$ and in
+Xiangqi? (E7, Xiangqi)
+\end{itemize}
+We also apply informed search to a problem of our own choice: scheduling
+hot-pot broths in a restaurant kitchen, solved with A*~\cite{hart1968}.
+
+Section~II defines the games, Section~III the algorithms and
+Section~IV the experimental protocol. Section~V reports the results,
+Section~VI the scheduling application, and Section~VII answers the
+research questions. All code, tests and raw results are in our repository.

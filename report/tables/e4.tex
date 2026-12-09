@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\caption{E4: statistics of the root children in the example position (X to move), Python MCTS, $c=1.4$, seed 0. UCT is $W/N + c\sqrt{\ln N_{\mathrm{root}}/N}$ at the end.}
+\label{tab:e4}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr@{\hskip 10pt}rrrr}
+\toprule
+ & \multicolumn{4}{c}{1000 iterations} & \multicolumn{4}{c}{5000 iterations} \\
+Move & $N$ & $W$ & $W/N$ & UCT & $N$ & $W$ & $W/N$ & UCT \\
+\midrule
+c1 & 800 & 485 & 0.606 & 0.736 & 4622 & 2452.5 & 0.531 & 0.591 \\
+b1 & 53 & 12 & 0.226 & 0.732 & 100 & 18 & 0.180 & 0.589 \\
+c2 & 53 & 12 & 0.226 & 0.732 & 101 & 18.5 & 0.183 & 0.590 \\
+a2 & 53 & 12 & 0.226 & 0.732 & 100 & 18 & 0.180 & 0.589 \\
+c3 & 41 & 6.5 & 0.159 & 0.733 & 77 & 9.5 & 0.123 & 0.589 \\
+\bottomrule
+\end{tabular}
+\end{table}

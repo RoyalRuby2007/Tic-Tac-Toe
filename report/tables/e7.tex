@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\small
+\caption{E7: wins--draws--losses of FastMCTS on $9\times9$, $k=5$ (100 games per cell, colours alternated, two random opening moves). AB: Alpha-Beta with move ordering, transposition table and the window evaluation. Last row: mean time per move.}
+\label{tab:e7}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrccc}
+\toprule
+Simulation & Iter. & Random & AB d2 & AB d3 \\
+\midrule
+random & 1{,}000 & 99--0--1 & 0--0--100 & 0--0--100 \\
+random & 5{,}000 & 100--0--0 & 1--0--99 & 0--0--100 \\
+random & 20{,}000 & 100--0--0 & 1--10--89 & 21--2--77 \\
+pattern & 1{,}000 & 100--0--0 & 0--0--100 & 0--0--100 \\
+value & 1{,}000 & 100--0--0 & 4--12--84 & 14--1--85 \\
+value & 5{,}000 & 100--0--0 & 13--25--62 & 30--4--66 \\
+\midrule
+\multicolumn{2}{l}{Opponent ms/move (max)} & 0.1 & 9.9 & 70.8 \\
+\bottomrule
+\end{tabular}
+\end{table}

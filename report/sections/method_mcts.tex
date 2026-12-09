@@ -1,0 +1,101 @@
+% Owner: Hoàng Gia
+% Dàn ý: (1) 4 bước MCTS   (2) công thức UCT, suy ra từ Hoeffding
+%        (3) W lưu theo góc nhìn người vừa đi   (4) chọn nước cuối theo max N
+%        (5) biến thể (B2/B3) và hàm giá trị (E6)
+Each iteration of MCTS~\cite{coulom2006,kocsis2006} has four steps.
+\emph{Selection} descends from the root, at each node taking the child
+with the largest UCT value, while all moves of the node have a child.
+\emph{Expansion} adds one untried move as a new child. \emph{Simulation}
+plays random moves to the end of the game. \emph{Backpropagation} adds 1
+to $N$ and the reward (win 1, draw 0.5, loss 0) to $W$ of every node on
+the path. $W$ is stored from the point of view of the player who made the
+move into the node, so every node maximises over its children and no sign
+change is needed between plies. A node is expanded while it still has
+untried moves, so every move is tried once before UCT compares any of
+them; this is the rule ``an untried move ($N_i=0$) has an infinite UCT
+value''. After the last iteration we play the child of the root with the
+largest $N$ (E5). Algorithm~\ref{alg:mcts} summarises one search.
+The Numba version stores the tree in preallocated arrays (child, sibling,
+move, $N$, $W$) instead of objects and runs the whole search in one
+compiled call.
+
+\begin{algorithm}[t]
+\caption{MCTS-UCT (one call of \textsc{SelectMove})}
+\label{alg:mcts}
+\begin{algorithmic}[1]
+\Function{SelectMove}{$s_0$, $n$, $c$}
+\State $v_0 \gets$ new node for $s_0$
+\For{$i = 1$ \textbf{to} $n$}
+  \State $v \gets v_0$; $s \gets s_0$
+  \While{$v$ has no untried move \textbf{and} $v$ has children}
+    \State $v \gets \arg\max_{u \in \mathrm{children}(v)} \frac{W_u}{N_u} + c\sqrt{\frac{\ln N_v}{N_u}}$
+    \State play the move of $v$ on $s$
+  \EndWhile
+  \If{$v$ has an untried move $a$}
+    \State play $a$ on $s$; $v \gets$ new child of $v$ for $a$
+  \EndIf
+  \State $z \gets$ result of a random playout from $s$ \Comment{or $v(s)$}
+  \For{each node $u$ from $v$ up to $v_0$}
+    \State $N_u \gets N_u + 1$
+    \State $W_u \gets W_u + $ reward of $z$ for the player who moved into $u$
+  \EndFor
+\EndFor
+\State \Return move of $\arg\max_{u \in \mathrm{children}(v_0)} N_u$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Why UCT has a square root and a logarithm.}
+Each node faces a multi-armed bandit: every child is an arm whose reward
+has an unknown mean $\mu_i\in[0,1]$~\cite{kocsis2006}. After $n_i$ pulls
+the sample mean is $\bar X_i=W_i/N_i$. For i.i.d.\ rewards in $[0,1]$
+Hoeffding's inequality~\cite{hoeffding1963} gives
+\begin{equation}
+\Pr\bigl(\mu_i \ge \bar X_i + a\bigr) \le e^{-2 n_i a^2}.
+\label{eq:hoeffding}
+\end{equation}
+UCB1~\cite{auer2002} plays the arm with the largest upper bound that holds
+with probability $1-t^{-4}$ at time $t$. Setting the right side of
+(\ref{eq:hoeffding}) to $t^{-4}$ and solving for $a$:
+\begin{equation}
+e^{-2 n_i a^2}=t^{-4}
+\;\Longrightarrow\;
+a=\sqrt{\frac{2\ln t}{n_i}},
+\end{equation}
+\begin{equation}
+\mathrm{UCB1}_i=\bar X_i+\sqrt{\frac{2\ln t}{n_i}} .
+\label{eq:ucb1}
+\end{equation}
+In a tree, $t$ is the visit count of the parent and $n_i$ that of the
+child, which gives the UCT formula with $c=\sqrt2$. The \emph{square root}
+comes from inverting the exponent $n_i a^2$: the error of a mean of $n_i$
+samples shrinks like $1/\sqrt{n_i}$. The \emph{logarithm} comes from
+asking for a confidence that grows with $t$: the failure probability
+$t^{-4}$ is summable over $t$, so the bound fails only finitely often,
+and $\ln t$ grows without limit, so every move is retried eventually, but
+so slowly that a move worse by $\Delta_i$ is played only
+$O(\ln t/\Delta_i^2)$ times. Auer et al.\ prove that the expected regret
+of UCB1 after $t$ plays is at most
+$8\sum_{i:\Delta_i>0}\ln t/\Delta_i+(1+\pi^2/3)\sum_i\Delta_i$~\cite{auer2002}.
+Fig.~\ref{fig:b1} tests both parts empirically.
+
+\textbf{Variants.} Besides UCB1 we implemented, in the Numba version, five
+selection rules ($Q=W/N$, $N_p$ the parent count): no square root,
+$Q+c\ln N_p/N$; no logarithm, $Q+c\sqrt{N_p/N}$; UCB1-Tuned~\cite{auer2002},
+$Q+\sqrt{\ln N_p/N\cdot\min(1/4,V)}$ with $V$ the sample variance plus
+$\sqrt{2\ln N_p/N}$; PUCT as in AlphaGo Zero~\cite{rosin2011,silver2017},
+$Q+cP\sqrt{N_p}/(1+N)$, with prior $P$ proportional to the pattern score
+of the rollout policy plus one; and UCT-RAVE~\cite{gelly2011},
+$(1-\beta)Q+\beta\tilde Q+c\sqrt{\ln N_p/N}$, where $\tilde Q$ is the
+all-moves-as-first value and $\beta=\sqrt{k/(3N_p+k)}$ with $k=1000$.
+
+\textbf{Value function.} Instead of a rollout, the simulation step may
+return an estimate $v\in[0,1]$ for the player to move: 1 if that player
+can complete $k$ in a row now, 0 if the opponent has two different
+winning cells, and otherwise $\tfrac12+\tfrac12\tanh(s/64)$, where $s$
+sums $4^{j-1}$ over every line of $k$ cells holding $j$ stones of one
+colour only (own lines add, opponent lines subtract). $v$ is added to $W$
+exactly like a rollout result. The scale 64 was fixed before E6 in a
+pilot of 60 games per value against the E3 reference (seed 0): 2, 4, 16,
+64 and 256 scored 44, 49, 50, 55 and 56 wins, so 64 and 256 are
+indistinguishable and we kept 64.

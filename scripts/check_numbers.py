@@ -115,6 +115,9 @@ def claims():
     yield "results", f"still contains {lost_leaves(r1000)} lost leaves", "E2 lá thua"
     yield "results", f"and {sum(r1000['blunders'])} blunders remain", "E2 nước sai"
     yield "results", f"Only from {n(e2_threshold())} iterations", "E2 ngưỡng"
+    sp = load("e3_selfplay")
+    yield "results", f"seeds 1--4 give {sp['wins']} wins in {sp['games']} games " \
+        f"({f2(sp['score'])})", "E3 tự đấu seed 1-4"
     yield "results", f"$N={c1['N']}$ and $W/N={f2(c1['Q'])}$", "E4 c1"
     yield "results", f"in {ties['100']['ties']} of {ties['100']['positions']} mid-game", "E5 hoà N"
     yield "results", f"(scores {f2(match['100']['a_score'])} and {f2(match['200']['a_score'])})", \

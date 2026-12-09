@@ -33,6 +33,7 @@ Thêm `--workers 4` để chạy song song (kết quả không đổi).
 | E1 số nút | `uv run python -m experiments.e1_nodes` | `e1_nodes.json` |
 | E2 MCTS không thua 3×3 | `uv run python -m experiments.e2_never_lose` | `e2_never_lose.json` |
 | E3 hằng số c × số vòng | `uv run python -m experiments.e3_c_sweep` | `e3_c*_it*.json`, `figures/e3` |
+| E3 tự đấu seed 1–4 | `uv run python -m experiments.e3_selfplay` | `e3_selfplay.json` |
 | E4, E5 thống kê gốc, max N / max W/N | `uv run python -m experiments.e4_e5` | `e4_e5.json` |
 | Chất lượng rollout | `uv run python -m experiments.rollout_quality` | `rollouts.json` |
 | E6 rollout và hàm giá trị | `uv run python -m experiments.e6_value` | `e6_value.json` |

@@ -93,21 +93,15 @@ to differ; below that, ties should be broken by $W/N$.
 
 \subsection{Xiangqi: MCTS against Alpha-Beta}
 % Owner: Tiến Thành. Số liệu: results/xq_*.json (experiments/xiangqi_match.py)
-For Xiangqi the evaluation is the material balance (chariot 9, cannon
-4.5, horse 4, advisor and elephant 2, soldier 1 or 2 after the river) plus
-0.05 per extra pseudo-legal move, squashed by $\tanh(\cdot/8)$. Alpha-Beta
-orders captures most-valuable-victim first and, at the depth limit,
-continues with captures only (quiescence search). Random play to the end
-of a Xiangqi game is too slow, so MCTS uses a cheaper rollout: 40
-pseudo-legal moves, half of them captures when available, a captured
-general ends the rollout, and otherwise a material lead of at least 3
-decides the winner. Table~\ref{tab:xiangqi} shows the results. Quiescence
-matters: with the same depth it never loses to the plain search (42 wins,
-8 draws at $d=1$; 21 wins, 29 draws at $d=2$). MCTS beats a random player
-but scores only 0.03 against Alpha-Beta at depth 1 with quiescence, even
-with 2{,}000 iterations, when it thinks about 1.5\,s per move against
-0.02\,s for Alpha-Beta; its three draws per match are games that reached
-the 200-ply limit. Unlike $(m,n,k)$ games, Xiangqi is decided by short
-tactical sequences; our explanation is that random rollouts rarely play
-them correctly, so their averages mislead the tree.
 \input{tables/xiangqi}
+Table~\ref{tab:xiangqi} shows 50 games per match. Quiescence search pays
+off at equal depth: Alpha-Beta with it loses only 2 and 3 of 50 games to the
+plain search at depth 1 and 2 (47--1--2 and 28--19--3). MCTS uses the
+Python version, because random playouts in Xiangqi last up to 200 plies;
+with 100 iterations it needs about 0.7--0.8\,s per move. It beats a random
+player (27 wins, 20 draws, 3 losses; all 20 draws stop at the 200-ply
+limit), but against Alpha-Beta at depth 1 with quiescence it loses 49 of
+50 games, although it thinks about 150 times longer per move (0.81\,s
+against 0.005\,s). Xiangqi is decided by short tactical sequences, which a
+full-width search with captures sees exactly and random playouts rarely
+play correctly.

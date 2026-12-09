@@ -1,0 +1,674 @@
+{
+  "name": "xq_mcts_ab1q",
+  "n_games": 50,
+  "seed": 0,
+  "opening_plies": 2,
+  "agent_a": {
+    "kind": "mcts",
+    "iterations": 100
+  },
+  "agent_b": {
+    "kind": "alphabeta",
+    "depth": 1,
+    "quiescence": true
+  },
+  "a_wins": 0,
+  "draws": 1,
+  "a_losses": 49,
+  "a_score": 0.01,
+  "x_wins": 24,
+  "o_wins": 25,
+  "wall_time": 541.183023542,
+  "games": [
+    {
+      "game": 0,
+      "a_is_x": true,
+      "opening": [
+        6368,
+        1734
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 58,
+      "time_a": 21.653407511999603,
+      "time_b": 0.1266347759992641
+    },
+    {
+      "game": 1,
+      "a_is_x": false,
+      "opening": [
+        6368,
+        1734
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 13,
+      "time_a": 6.037547255000163,
+      "time_b": 0.03939122799965844
+    },
+    {
+      "game": 2,
+      "a_is_x": true,
+      "opening": [
+        5269,
+        1738
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 54,
+      "time_a": 22.18675789200006,
+      "time_b": 0.1356126780001432
+    },
+    {
+      "game": 3,
+      "a_is_x": false,
+      "opening": [
+        5269,
+        1738
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 13,
+      "time_a": 5.909683254000356,
+      "time_b": 0.03854270799979531
+    },
+    {
+      "game": 4,
+      "a_is_x": true,
+      "opening": [
+        7445,
+        2338
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 44,
+      "time_a": 18.699183013999573,
+      "time_b": 0.09205512999960774
+    },
+    {
+      "game": 5,
+      "a_is_x": false,
+      "opening": [
+        7445,
+        2338
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 61,
+      "time_a": 20.94757659999823,
+      "time_b": 0.10142478200054938
+    },
+    {
+      "game": 6,
+      "a_is_x": true,
+      "opening": [
+        6367,
+        1765
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 64,
+      "time_a": 23.13332900399996,
+      "time_b": 0.12793203100000028
+    },
+    {
+      "game": 7,
+      "a_is_x": false,
+      "opening": [
+        6367,
+        1765
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 61,
+      "time_a": 24.441961644999992,
+      "time_b": 0.15812425000035546
+    },
+    {
+      "game": 8,
+      "a_is_x": true,
+      "opening": [
+        7353,
+        1730
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 40,
+      "time_a": 17.796002318000546,
+      "time_b": 0.10431756699949801
+    },
+    {
+      "game": 9,
+      "a_is_x": false,
+      "opening": [
+        7353,
+        1730
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 51,
+      "time_a": 20.532166933000326,
+      "time_b": 0.1423815959994954
+    },
+    {
+      "game": 10,
+      "a_is_x": true,
+      "opening": [
+        7816,
+        737
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 44,
+      "time_a": 19.75433913399911,
+      "time_b": 0.11733477799953107
+    },
+    {
+      "game": 11,
+      "a_is_x": false,
+      "opening": [
+        7816,
+        737
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 47,
+      "time_a": 17.471069567000313,
+      "time_b": 0.1147335970003951
+    },
+    {
+      "game": 12,
+      "a_is_x": true,
+      "opening": [
+        7445,
+        463
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 52,
+      "time_a": 21.486635719000333,
+      "time_b": 0.10552551000023414
+    },
+    {
+      "game": 13,
+      "a_is_x": false,
+      "opening": [
+        7445,
+        463
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 39,
+      "time_a": 15.346308988000146,
+      "time_b": 0.08243928799993228
+    },
+    {
+      "game": 14,
+      "a_is_x": true,
+      "opening": [
+        6352,
+        463
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 48,
+      "time_a": 21.2744326119996,
+      "time_b": 0.11434585100005279
+    },
+    {
+      "game": 15,
+      "a_is_x": false,
+      "opening": [
+        6352,
+        463
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 5,
+      "time_a": 2.177406563000204,
+      "time_b": 0.021725120999917635
+    },
+    {
+      "game": 16,
+      "a_is_x": true,
+      "opening": [
+        5806,
+        2830
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 48,
+      "time_a": 20.52122876300041,
+      "time_b": 0.14376243700053237
+    },
+    {
+      "game": 17,
+      "a_is_x": false,
+      "opening": [
+        5806,
+        2830
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 43,
+      "time_a": 21.278449941000417,
+      "time_b": 0.17139634000022852
+    },
+    {
+      "game": 18,
+      "a_is_x": true,
+      "opening": [
+        5829,
+        2274
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 80,
+      "time_a": 28.530194201999848,
+      "time_b": 0.15925732700043227
+    },
+    {
+      "game": 19,
+      "a_is_x": false,
+      "opening": [
+        5829,
+        2274
+      ],
+      "winner_color": 0,
+      "a_result": "draw",
+      "length": 157,
+      "time_a": 44.43852182500132,
+      "time_b": 0.41254409700127326
+    },
+    {
+      "game": 20,
+      "a_is_x": true,
+      "opening": [
+        7897,
+        562
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 58,
+      "time_a": 21.96565054999951,
+      "time_b": 0.19396865499948035
+    },
+    {
+      "game": 21,
+      "a_is_x": false,
+      "opening": [
+        7897,
+        562
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 79,
+      "time_a": 29.326412692000076,
+      "time_b": 0.1916509169998335
+    },
+    {
+      "game": 22,
+      "a_is_x": true,
+      "opening": [
+        6343,
+        283
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 108,
+      "time_a": 32.81112371300151,
+      "time_b": 0.18832608900038394
+    },
+    {
+      "game": 23,
+      "a_is_x": false,
+      "opening": [
+        6343,
+        283
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 51,
+      "time_a": 21.678519760999734,
+      "time_b": 0.15370574599955944
+    },
+    {
+      "game": 24,
+      "a_is_x": true,
+      "opening": [
+        5633,
+        3194
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 62,
+      "time_a": 23.786321010000393,
+      "time_b": 0.25128380100022696
+    },
+    {
+      "game": 25,
+      "a_is_x": false,
+      "opening": [
+        5633,
+        3194
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 73,
+      "time_a": 27.132152658999985,
+      "time_b": 0.21040174200015827
+    },
+    {
+      "game": 26,
+      "a_is_x": true,
+      "opening": [
+        6307,
+        2274
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 18,
+      "time_a": 8.936780784999883,
+      "time_b": 0.06490646899987951
+    },
+    {
+      "game": 27,
+      "a_is_x": false,
+      "opening": [
+        6307,
+        2274
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 53,
+      "time_a": 22.325507473000698,
+      "time_b": 0.13108756199994787
+    },
+    {
+      "game": 28,
+      "a_is_x": true,
+      "opening": [
+        7636,
+        283
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 68,
+      "time_a": 27.06199841600096,
+      "time_b": 0.20375878399909197
+    },
+    {
+      "game": 29,
+      "a_is_x": false,
+      "opening": [
+        7636,
+        283
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 9,
+      "time_a": 4.520900392000158,
+      "time_b": 0.0342853939998804
+    },
+    {
+      "game": 30,
+      "a_is_x": true,
+      "opening": [
+        6379,
+        2266
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 78,
+      "time_a": 28.04546552300144,
+      "time_b": 0.14986322500089955
+    },
+    {
+      "game": 31,
+      "a_is_x": false,
+      "opening": [
+        6379,
+        2266
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 71,
+      "time_a": 27.93328132800025,
+      "time_b": 0.20129565700017338
+    },
+    {
+      "game": 32,
+      "a_is_x": true,
+      "opening": [
+        6334,
+        3194
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 52,
+      "time_a": 22.930186915999684,
+      "time_b": 0.18697904300006485
+    },
+    {
+      "game": 33,
+      "a_is_x": false,
+      "opening": [
+        6334,
+        3194
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 63,
+      "time_a": 26.77175330299997,
+      "time_b": 0.21555742200007444
+    },
+    {
+      "game": 34,
+      "a_is_x": true,
+      "opening": [
+        7989,
+        737
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 24,
+      "time_a": 11.050533842000277,
+      "time_b": 0.07953279400021529
+    },
+    {
+      "game": 35,
+      "a_is_x": false,
+      "opening": [
+        7989,
+        737
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 45,
+      "time_a": 16.25469232999967,
+      "time_b": 0.11135644000023603
+    },
+    {
+      "game": 36,
+      "a_is_x": true,
+      "opening": [
+        7636,
+        2302
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 64,
+      "time_a": 25.797740239000632,
+      "time_b": 0.17244693699967684
+    },
+    {
+      "game": 37,
+      "a_is_x": false,
+      "opening": [
+        7636,
+        2302
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 27,
+      "time_a": 12.822574985000529,
+      "time_b": 0.08141812000030768
+    },
+    {
+      "game": 38,
+      "a_is_x": true,
+      "opening": [
+        6371,
+        2329
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 42,
+      "time_a": 17.575051482999925,
+      "time_b": 0.1098194409998996
+    },
+    {
+      "game": 39,
+      "a_is_x": false,
+      "opening": [
+        6371,
+        2329
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 77,
+      "time_a": 29.33626250500015,
+      "time_b": 0.3215290419998382
+    },
+    {
+      "game": 40,
+      "a_is_x": true,
+      "opening": [
+        5829,
+        110
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 58,
+      "time_a": 25.76370788899999,
+      "time_b": 0.16011288999948192
+    },
+    {
+      "game": 41,
+      "a_is_x": false,
+      "opening": [
+        5829,
+        110
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 19,
+      "time_a": 9.487750971000196,
+      "time_b": 0.052687022999862165
+    },
+    {
+      "game": 42,
+      "a_is_x": true,
+      "opening": [
+        7636,
+        9
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 62,
+      "time_a": 27.550345135000043,
+      "time_b": 0.1620842159991298
+    },
+    {
+      "game": 43,
+      "a_is_x": false,
+      "opening": [
+        7636,
+        9
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 79,
+      "time_a": 33.019071020000865,
+      "time_b": 0.23984686299900204
+    },
+    {
+      "game": 44,
+      "a_is_x": true,
+      "opening": [
+        5815,
+        1734
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 60,
+      "time_a": 26.96559244000082,
+      "time_b": 0.16519353399985448
+    },
+    {
+      "game": 45,
+      "a_is_x": false,
+      "opening": [
+        5815,
+        1734
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 67,
+      "time_a": 30.093422419999797,
+      "time_b": 0.2245931289996861
+    },
+    {
+      "game": 46,
+      "a_is_x": true,
+      "opening": [
+        8090,
+        2648
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 18,
+      "time_a": 10.289234937999936,
+      "time_b": 0.07752047500002845
+    },
+    {
+      "game": 47,
+      "a_is_x": false,
+      "opening": [
+        8090,
+        2648
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 29,
+      "time_a": 17.389596008999888,
+      "time_b": 0.15414312899974902
+    },
+    {
+      "game": 48,
+      "a_is_x": true,
+      "opening": [
+        4905,
+        2466
+      ],
+      "winner_color": 2,
+      "a_result": "loss",
+      "length": 66,
+      "time_a": 26.965163942999197,
+      "time_b": 0.15541134300087833
+    },
+    {
+      "game": 49,
+      "a_is_x": false,
+      "opening": [
+        4905,
+        2466
+      ],
+      "winner_color": 1,
+      "a_result": "loss",
+      "length": 49,
+      "time_a": 22.990790053000183,
+      "time_b": 0.14797834200135185
+    }
+  ]
+}

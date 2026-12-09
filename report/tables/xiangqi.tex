@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Xiangqi: 50 games per match, two random opening moves, colours alternated. q: quiescence search. W--D--L of the first agent; s/move: mean seconds per move of each side.}
+\label{tab:xiangqi}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\toprule
+Match & W--D--L & s/move \\
+\midrule
+AB $d{=}1$+q vs AB $d{=}1$ & 47--1--2 & 0.00 / 0.00 \\
+AB $d{=}2$+q vs AB $d{=}2$ & 28--19--3 & 0.07 / 0.04 \\
+MCTS$_{100}$ vs Random & 27--20--3 & 0.66 / 0.00 \\
+MCTS$_{100}$ vs AB $d{=}1$+q & 0--1--49 & 0.81 / 0.01 \\
+\bottomrule
+\end{tabular}
+\end{table}

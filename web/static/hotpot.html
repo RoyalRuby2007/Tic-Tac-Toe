@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bếp lẩu · Lịch phục vụ</title>
+
+  <style>
+    :root {
+      --ui-font: Arial, Helvetica, sans-serif;
+      --ink: #282820;
+      --muted: #67685c;
+      --line: #dcd8cb;
+      --paper: #fffdf7;
+      --red: #9c382a;
+      --dark: #262c25;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-family: var(--ui-font);
+    }
+
+    body {
+      margin: 0;
+      background: #f3f0e6;
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* Các điều khiển form cũng dùng font của trang. */
+    button,
+    input,
+    select,
+    option,
+    table {
+      font-family: var(--ui-font);
+      font-size: inherit;
+    }
+
+    main {
+      max-width: 1500px;
+      margin: auto;
+      padding: 32px clamp(14px, 4vw, 64px) 48px;
+    }
+
+    header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 28px;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    h1, h2, h3, p {
+      margin: 0;
+    }
+
+    h1, h2, h3 {
+      line-height: 1.3;
+      font-weight: 700;
+    }
+
+    h1 {
+      color: #762e23;
+      font-size: clamp(34px, 4.5vw, 58px);
+    }
+
+    h2 {
+      font-size: 22px;
+    }
+
+    h3 {
+      font-size: 18px;
+    }
+
+    header p {
+      color: var(--muted);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(270px, 315px) minmax(0, 1fr);
+      align-items: start;
+      gap: 20px;
+    }
+
+    .workspace {
+      min-width: 0;
+      display: grid;
+      gap: 15px;
+    }
+
+    .panel,
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .subtle,
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .hint {
+      margin-top: 10px;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      min-width: 0;
+      display: grid;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+
+    button,
+    input,
+    select {
+      border: 1px solid #bcbcae;
+      border-radius: 7px;
+      padding: 8px 10px;
+      line-height: 1.4;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-width: 0;
+      background: white;
+      color: var(--ink);
+      font-weight: 400;
+    }
+
+    button {
+      cursor: pointer;
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    button:hover:enabled {
+      border-color: var(--red);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #46838d;
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: .45;
+      cursor: default;
+    }
+
+    .primary {
+      background: var(--red);
+      color: white;
+      border-color: var(--red);
+    }
+
+    table {
+      width: 100%;
+      margin: 16px 0;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      padding: 7px 3px;
+    }
+
+    th {
+      color: var(--muted);
+    }
+
+    td:first-child {
+      overflow-wrap: anywhere;
+    }
+
+    td button {
+      padding: 3px 7px;
+      font-size: 12px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 15px;
+      border-radius: 14px;
+      background: var(--dark);
+      color: white;
+    }
+
+    #clock {
+      margin-right: auto;
+      font-size: 23px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tracks {
+      display: grid;
+      gap: 10px;
+    }
+
+    .track-row,
+    .axis {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+    }
+
+    .track-label {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .track {
+      position: relative;
+      height: 32px;
+      background: #ebe9df;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .segment {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: white;
+      border-right: 1px solid white;
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .cursor {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #171815;
+      z-index: 1;
+    }
+
+    .axis {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .axis-scale {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .fifo  { --accent: #79572f; }
+    .spt   { --accent: #24675d; }
+    .astar { --accent: #963d32; }
+
+    .card {
+      min-width: 0;
+      border-top: 5px solid var(--accent);
+      overflow-wrap: anywhere;
+    }
+
+    .card h3 {
+      color: var(--accent);
+    }
+
+    .card p {
+      margin: 7px 0;
+    }
+
+    .metric {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      color: var(--accent);
+    }
+
+    .metric strong {
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric span {
+      font-size: 13px;
+    }
+
+    .batch-list {
+      padding-left: 20px;
+      margin: 10px 0 0;
+    }
+
+    .batch-list li {
+      margin: 4px 0;
+      font-size: 13px;
+    }
+
+    .active {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    #message {
+      color: var(--red);
+      margin-top: 8px;
+    }
+
+    #message:empty {
+      display: none;
+    }
+
+    @media (max-width: 1000px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      form {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: end;
+      }
+
+      .wide {
+        grid-column: auto;
+      }
+    }
+
+    @media (max-width: 680px) {
+      main {
+        padding: 18px 12px;
+      }
+
+      form {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .wide {
+        grid-column: 1 / -1;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .track-row,
+      .axis {
+        grid-template-columns: 40px minmax(0, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header>
+      <h1>Bếp lẩu một bếp</h1>
+      <p>So sánh lịch nấu của FIFO, SPT và A*</p>
+    </header>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="ordersTitle">
+        <div class="panel-title">
+          <h2 id="ordersTitle">Đơn hàng trong ca</h2>
+          <span id="orderCount" class="subtle"></span>
+        </div>
+
+        <form id="orderForm">
+          <label>
+            Mã đơn
+            <input id="orderId" maxlength="30" placeholder="Ví dụ: E" required>
+          </label>
+
+          <label>
+            Phút gọi
+            <input id="arrival" type="number" value="1"
+                   min="0" max="120" step="1" required>
+          </label>
+
+          <label class="wide">
+            Món
+            <select id="broth">
+              <option value="Tom Yum">Tom Yum · 4 phút</option>
+              <option value="Nam">Nấm · 2 phút</option>
+              <option value="Thao moc">Thảo mộc · 3 phút</option>
+            </select>
+          </label>
+
+          <button class="primary wide" type="submit">Thêm đơn</button>
+        </form>
+
+        <table aria-label="Danh sách đơn theo kịch bản">
+          <thead>
+            <tr>
+              <th scope="col">Đơn</th>
+              <th scope="col">Phút</th>
+              <th scope="col">Món</th>
+              <th scope="col">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="orderRows"></tbody>
+        </table>
+
+        <button id="sample" type="button">Khôi phục ca mẫu</button>
+
+        <p class="hint">
+          Mỗi mẻ nấu tối đa hai đơn cùng món. Đơn vào hàng chờ khi tới
+          phút gọi. Thêm hoặc xóa đơn sẽ phát lại ca từ phút 0.
+        </p>
+        <p id="message" role="status"></p>
+      </section>
+
+      <div class="workspace">
+        <div class="controls" aria-label="Điều khiển mô phỏng">
+          <h2 id="clock">Phút 0</h2>
+          <button id="step" type="button">+1 phút</button>
+          <button id="play" class="primary" type="button">Tự chạy</button>
+          <button id="end" type="button">Xem cuối ca</button>
+          <button id="reset" type="button">Về phút 0</button>
+        </div>
+
+        <section class="panel" aria-labelledby="timelineTitle">
+          <div class="panel-title">
+            <h2 id="timelineTitle">Lịch nấu</h2>
+            <span class="subtle">Theo phút</span>
+          </div>
+
+          <div id="tracks" class="tracks"></div>
+
+          <div class="axis">
+            <span></span>
+            <div id="axisScale" class="axis-scale"></div>
+          </div>
+
+          <p class="hint">
+            Mỗi thanh màu là một mẻ đã bắt đầu.
+            Vạch đen đánh dấu phút đang xem.
+          </p>
+        </section>
+
+        <div id="cards" class="cards"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const get = id => document.getElementById(id);
+
+    const sampleOrders = [
+      { id: "A", arrival: 0, broth: "Thao moc" },
+      { id: "B", arrival: 0, broth: "Tom Yum" },
+      { id: "C", arrival: 0, broth: "Tom Yum" },
+      { id: "D", arrival: 2, broth: "Nam" }
+    ];
+
+    const dishNames = {
+      "Tom Yum": "Tom Yum",
+      "Nam": "Nấm",
+      "Thao moc": "Thảo mộc"
+    };
+
+    const policies = [
+      { key: "FIFO", title: "FIFO · Đến trước", css: "fifo" },
+      { key: "SPT", title: "SPT · Món nhanh", css: "spt" },
+      { key: "A*", title: "A* · Tìm kiếm", css: "astar" }
+    ];
+
+    let orders = [];
+    let plans = {};
+    let minute = 0;
+    let lastMinute = 0;
+    let timer = null;
+    let requestVersion = 0;
+
+    function element(tag, text = "", className = "") {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function stopTimer() {
+      clearInterval(timer);
+      timer = null;
+      get("play").textContent = "Tự chạy";
+    }
+
+    function renderOrders() {
+      get("orderCount").textContent = `${orders.length}/12 đơn`;
+
+      const body = get("orderRows");
+      body.replaceChildren();
+
+      for (const order of orders) {
+        const row = element("tr");
+        row.append(
+          element("td", order.id),
+          element("td", order.arrival),
+          element("td", dishNames[order.broth])
+        );
+
+        const action = element("td");
+        const remove = element("button", "Xóa");
+        remove.type = "button";
+        remove.setAttribute("aria-label", `Xóa đơn ${order.id}`);
+
+        remove.onclick = () => {
+          orders = orders.filter(item => item.id !== order.id);
+          refreshPlans();
+        };
+
+        action.append(remove);
+        row.append(action);
+        body.append(row);
+      }
+    }
+
+    function renderTrack(policy, begun) {
+      const row = element("div", "", `track-row ${policy.css}`);
+      const label = element("span", policy.key, "track-label");
+      const track = element("div", "", "track");
+
+      for (const batch of begun) {
+        const ids = batch.ids.join(" + ");
+        const bar = element("span", ids, "segment");
+
+        bar.style.left = `${100 * batch.start / lastMinute}%`;
+        bar.style.width = `${100 * (batch.end - batch.start) / lastMinute}%`;
+        bar.title = `${batch.start}–${batch.end} phút: ${ids}`;
+        track.append(bar);
+      }
+
+      const cursor = element("span", "", "cursor");
+      const position = 100 * minute / lastMinute;
+      cursor.style.left = `clamp(0px, ${position}%, calc(100% - 2px))`;
+
+      track.append(cursor);
+      row.append(label, track);
+      return row;
+    }
+
+    function renderCard(policy, begun, ordersById) {
+      const card = element("article", "", `card ${policy.css}`);
+      const done = begun.filter(batch => batch.end <= minute);
+      const active = begun.find(batch => minute < batch.end);
+
+      const startedIds = new Set(begun.flatMap(batch => batch.ids));
+      const waiting = orders.filter(
+        order => order.arrival <= minute && !startedIds.has(order.id)
+      );
+
+      const waitingText = waiting.length
+        ? waiting.map(order => order.id).join(", ")
+        : "—";
+
+      card.append(
+        element("h3", policy.title),
+        element("p", active ? `Đang nấu: ${active.ids.join(" + ")}` : "Bếp rảnh"),
+        element("p", `Chờ nấu: ${waitingText}`)
+      );
+
+      let totalWait = 0;
+      let served = 0;
+
+      for (const batch of done) {
+        for (const id of batch.ids) {
+          totalWait += batch.end - ordersById.get(id).arrival;
+          served += 1;
+        }
+      }
+
+      const metric = element("div", "", "metric");
+      metric.append(
+        element("strong", totalWait),
+        element("span", "phút chờ")
+      );
+
+      card.append(
+        metric,
+        element("p", `Tổng của ${served}/${orders.length} đơn đã phục vụ`, "subtle")
+      );
+
+      const list = element("ol", "", "batch-list");
+
+      for (const batch of begun) {
+        const dish = dishNames[ordersById.get(batch.ids[0]).broth];
+        const line = element(
+          "li",
+          `${batch.start}–${batch.end}: ${batch.ids.join(" + ")} (${dish})`
+        );
+
+        if (batch === active) line.className = "active";
+        list.append(line);
+      }
+
+      card.append(list);
+      return card;
+    }
+
+    function renderSimulation() {
+      get("clock").textContent = `Phút ${minute}`;
+
+      const tracks = get("tracks");
+      const cards = get("cards");
+      const axis = get("axisScale");
+
+      tracks.replaceChildren();
+      cards.replaceChildren();
+      axis.replaceChildren();
+
+      if (lastMinute > 0) {
+        const ordersById = new Map(orders.map(order => [order.id, order]));
+
+        axis.append(
+          element("span", "0"),
+          element("span", String(lastMinute))
+        );
+
+        for (const policy of policies) {
+          const begun = plans[policy.key].filter(
+            batch => batch.start <= minute
+          );
+          tracks.append(renderTrack(policy, begun));
+          cards.append(renderCard(policy, begun, ordersById));
+        }
+      }
+
+      const atEnd = minute >= lastMinute;
+      get("step").disabled = atEnd;
+      get("play").disabled = atEnd;
+      get("end").disabled = atEnd;
+      get("reset").disabled = minute === 0 && timer === null;
+    }
+
+    async function refreshPlans() {
+      const version = ++requestVersion;
+      stopTimer();
+
+      minute = 0;
+      lastMinute = 0;
+      plans = {};
+      get("message").textContent = "";
+
+      renderOrders();
+      renderSimulation();
+
+      if (orders.length === 0) {
+        get("message").textContent = "Thêm một đơn để bắt đầu.";
+        return;
+      }
+
+      try {
+        const response = await fetch("/compare", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(orders)
+        });
+
+        const data = await response.json();
+
+        // Bỏ kết quả cũ nếu người dùng đã sửa danh sách trong lúc chờ.
+        if (version !== requestVersion) return;
+
+        if (!response.ok) {
+          throw new Error(data.error || "Không tính được lịch.");
+        }
+
+        plans = data;
+        lastMinute = Math.max(
+          ...policies.flatMap(policy =>
+            plans[policy.key].map(batch => batch.end)
+          )
+        );
+
+        renderSimulation();
+      } catch (error) {
+        if (version === requestVersion) {
+          get("message").textContent =
+            `Không tải được lịch. Hãy mở trang qua localhost:8001. ${error.message}`;
+        }
+      }
+    }
+
+    function nextMinute() {
+      minute = Math.min(minute + 1, lastMinute);
+      if (minute === lastMinute) stopTimer();
+      renderSimulation();
+    }
+
+    get("step").onclick = nextMinute;
+
+    get("play").onclick = () => {
+      if (timer !== null) {
+        stopTimer();
+      } else {
+        timer = setInterval(nextMinute, 800);
+        get("play").textContent = "Tạm dừng";
+      }
+      renderSimulation();
+    };
+
+    get("end").onclick = () => {
+      stopTimer();
+      minute = lastMinute;
+      renderSimulation();
+    };
+
+    get("reset").onclick = () => {
+      stopTimer();
+      minute = 0;
+      renderSimulation();
+    };
+
+    get("sample").onclick = () => {
+      orders = sampleOrders.map(order => ({ ...order }));
+      refreshPlans();
+    };
+
+    get("orderForm").onsubmit = event => {
+      event.preventDefault();
+
+      const id = get("orderId").value.trim();
+      const arrival = Number(get("arrival").value);
+      const broth = get("broth").value;
+
+      if (!id || orders.some(order => order.id === id)) {
+        get("message").textContent = "Hãy nhập mã đơn mới, khác các mã đã có.";
+        return;
+      }
+
+      if (orders.length >= 12) {
+        get("message").textContent = "Mỗi ca hỗ trợ tối đa 12 đơn.";
+        return;
+      }
+
+      orders.push({ id, arrival, broth });
+      get("orderId").value = "";
+      refreshPlans();
+    };
+
+    get("sample").click();
+  </script>
+</body>
+</html>

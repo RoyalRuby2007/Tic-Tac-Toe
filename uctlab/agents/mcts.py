@@ -29,6 +29,7 @@ from functools import partial
 
 from ..games.base import DRAW, ONGOING
 from ..games.mnk_kernels import seed_numba
+from ..value_fn import value
 from .base import Agent
 
 
@@ -53,7 +54,19 @@ def ucb1(W, N, N_parent, c):
     return W / N + c * math.sqrt(math.log(N_parent) / N)
 
 
-FORMULAS = {"ucb1": ucb1}
+def no_sqrt(W, N, N_parent, c):
+    """Bỏ căn (bonus):  W/N + c * ln N_parent / N."""
+    return W / N + c * math.log(N_parent) / N
+
+
+def no_ln(W, N, N_parent, c):
+    """Bỏ ln (bonus):  W/N + c * sqrt(N_parent / N)."""
+    return W / N + c * math.sqrt(N_parent / N)
+
+
+# Bản Python chỉ có các công thức cần (W, N, N cha, c). UCB1-Tuned, PUCT,
+# RAVE cần thêm thống kê ở nút: chỉ có trong bản Numba (fast_mcts.py).
+FORMULAS = {"ucb1": ucb1, "no_sqrt": no_sqrt, "no_ln": no_ln}
 
 
 def random_rollout(state, rng):
@@ -70,10 +83,18 @@ def guided_rollout(state, rng, policy):
     return state.rollout(policy)
 
 
+def value_rollout(state, rng):
+    """Không chơi tiếp: hỏi hàm giá trị (uctlab/value_fn.py, E6).
+    Trả về SỐ THỰC = điểm của X (người 1) trong [0, 1]; reward() hiểu được."""
+    v = value(state)
+    return v if state.player == 1 else 1.0 - v
+
+
 ROLLOUTS = {
     "random": random_rollout,
     "heuristic": partial(guided_rollout, policy="heuristic"),
     "pattern": partial(guided_rollout, policy="pattern"),
+    "value": value_rollout,
 }
 
 
@@ -98,6 +119,9 @@ def pick(table, kind, value):
 
 
 def reward(winner, mover):
+    """winner = DRAW, 1, 2; hoặc số thực (value_rollout) = điểm của X."""
+    if isinstance(winner, float):
+        return winner if mover == 1 else 1.0 - winner
     if winner == DRAW:
         return 0.5
     return 1.0 if winner == mover else 0.0

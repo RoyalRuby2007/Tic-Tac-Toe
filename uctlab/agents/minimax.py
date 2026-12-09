@@ -175,6 +175,7 @@ from ..games.base import ONGOING, DRAW
 from .base import Agent
 
 WIN = 1000          # điểm thắng gốc; thắng ở ply p được WIN - p
+QDEPTH = 8          # quiescence: đi tiếp tối đa 8 nước ăn quân sau độ sâu
 INF = math.inf
 
 # 3 loại giá trị lưu trong bảng chuyển vị (xem AlphaBetaAgent._store)
@@ -288,13 +289,18 @@ class AlphaBetaAgent(MinimaxAgent):
 
     ordering: True = sắp xếp nước trước khi thử (tắt để so sánh trong thí nghiệm)
     use_tt  : True = dùng bảng chuyển vị
+    quiescence: True = hết độ sâu thì đi tiếp các nước ĂN QUÂN (cờ tướng;
+              cần state.captures(), trò không có thì bỏ qua)
     """
 
-    def __init__(self, seed=None, *, depth=None, ordering=True, use_tt=True):
+    def __init__(self, seed=None, *, depth=None, ordering=True, use_tt=True,
+                 quiescence=False):
         super().__init__(seed, depth=depth)
         self.ordering = ordering
         self.use_tt = use_tt
-        self.name = f"AlphaBeta(d={depth if depth is not None else 'full'})"
+        self.quiescence = quiescence
+        self.name = (f"AlphaBeta(d={depth if depth is not None else 'full'}"
+                     f"{', q' if quiescence else ''})")
         self.tt = {}            # bảng chuyển vị: khoá thế cờ -> (depth, value, flag, best_move)
         self.tt_hits = 0        # số lần tra bảng mà dùng được ngay (thống kê)
 
@@ -340,6 +346,8 @@ class AlphaBetaAgent(MinimaxAgent):
         if winner != ONGOING:
             return terminal_score(winner, me, ply)
         if depth <= 0:
+            if self.quiescence and hasattr(state, "captures"):
+                return self._quiesce(state, ply, me, alpha, beta, QDEPTH)
             return heuristic(state, me)
 
         # ---- (a) Tra bảng chuyển vị ------------------------------------
@@ -407,6 +415,47 @@ class AlphaBetaAgent(MinimaxAgent):
             flag = EXACT
         self.tt[key] = (depth, to_tt(value, ply), flag, best_mv)
 
+    # ---------------------------------------------------- quiescence
+    def _quiesce(self, state, ply, me, alpha, beta, qdepth):
+        """Hết độ sâu giữa lúc đang đổi quân thì evaluate() sai lệch lớn (vừa
+        ăn Xe, bên kia sắp ăn lại). Nên chỉ đi tiếp các nước ĂN QUÂN (thứ tự
+        MVV-LVA của state.captures()) tới khi thế cờ "yên".
+
+        "Đứng yên" (stand pat): người đến lượt luôn có quyền KHÔNG ăn, nên
+        điểm lượng giá hiện tại là sàn (MAX) / trần (MIN) của nút này.
+        Cùng hợp đồng fail-soft với _alphabeta; góc nhìn `me` như mọi chỗ khác.
+        """
+        self.nodes += 1
+        winner = state.result()
+        if winner != ONGOING:
+            return terminal_score(winner, me, ply)
+        stand = heuristic(state, me)
+        if qdepth <= 0:
+            return stand
+        maximizing = (state.player == me)
+        best = stand
+        if maximizing:
+            if stand >= beta:
+                return stand
+            alpha = max(alpha, stand)
+        else:
+            if stand <= alpha:
+                return stand
+            beta = min(beta, stand)
+        for mv in state.captures():
+            state.play(mv)
+            value = self._quiesce(state, ply + 1, me, alpha, beta, qdepth - 1)
+            state.undo()
+            if maximizing:
+                best = max(best, value)
+                alpha = max(alpha, best)
+            else:
+                best = min(best, value)
+                beta = min(beta, best)
+            if alpha >= beta:
+                break
+        return best
+
     # ------------------------------------------------- sắp xếp nước
     def _ordered_moves(self, state, me, tt_move=None):
         """Trả danh sách nước, nước "có vẻ tốt" lên trước. Thứ tự ưu tiên:
@@ -420,6 +469,9 @@ class AlphaBetaAgent(MinimaxAgent):
             return moves
         mover = state.player
         m, n = getattr(state, "m", None), getattr(state, "n", None)
+        # Cờ tướng: nước ăn quân lên trước, theo thứ tự MVV-LVA của captures()
+        cap_rank = ({mv: i for i, mv in enumerate(state.captures())}
+                    if hasattr(state, "captures") else {})
 
         def priority(mv):                       # tuple nhỏ hơn = thử trước
             state.play(mv)
@@ -430,7 +482,7 @@ class AlphaBetaAgent(MinimaxAgent):
                 dist = abs(r - (m - 1) / 2) + abs(c - (n - 1) / 2)
             else:
                 dist = 0
-            return (mv != tt_move, not wins_now, dist)
+            return (mv != tt_move, not wins_now, cap_rank.get(mv, len(cap_rank)), dist)
 
         return sorted(moves, key=priority)
 

@@ -142,18 +142,23 @@ def make_agent(spec, seed=None):
     c = float(spec.get("c", 1.4))
     depth = spec.get("depth")
     depth = None if depth in (None, "", "full") else int(depth)
+    # Tuỳ chọn Sprint 2 (chỉ truyền khi khác mặc định, để agent cũ vẫn chạy)
+    extra = {k: spec[k] for k in ("rollout", "final")
+             if spec.get(k) and spec[k] not in ("random", "max_n")}
     if kind == "random":
         try:
             return av["random"](seed=seed)
         except TypeError:
             return av["random"]()
     if kind == "mcts":
-        return av["mcts"](iterations=it, c=c, seed=seed)
+        return av["mcts"](iterations=it, c=c, seed=seed, **extra)
     if kind == "fast_mcts":
-        return av["fast_mcts"](iterations=it, c=c, seed=seed)
+        return av["fast_mcts"](iterations=it, c=c, seed=seed, **extra)
     if kind == "minimax":
         return av["minimax"](depth=depth)
     if kind == "alphabeta":
+        if spec.get("quiescence"):
+            return av["alphabeta"](depth=depth, quiescence=True)
         return av["alphabeta"](depth=depth)
     raise ValueError(f"agent không hợp lệ: {kind}")
 
@@ -183,6 +188,8 @@ def check_spec(size, spec):
         return "Bàn lớn không duyệt hết cây được: hãy nhập độ sâu (ví dụ 2)."
     if size == XIANGQI and spec["type"] == "fast_mcts":
         return "MCTS bản Numba chỉ dùng cho bàn m,n,k; cờ tướng hãy chọn MCTS (Python)."
+    if size == XIANGQI and spec["type"] == "mcts" and spec.get("rollout", "random") != "random":
+        return "Cờ tướng chỉ có mô phỏng random; các kiểu khác dành cho bàn m,n,k."
     return None
 
 

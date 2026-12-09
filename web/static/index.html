@@ -225,14 +225,20 @@ function agentPicker(el, title, allowHuman, def) {
     <select id="${id}-t">${types.map(t => `<option value="${t}" ${t!=="human" && !MODS[t] ? "disabled" : ""}>${LABEL[t]}${t!=="human" && !MODS[t] ? " — chưa có" : ""}</option>`).join("")}</select>
     <div class="row" id="${id}-mc"><div><label for="${id}-it">Số lần lặp</label><input id="${id}-it" type="number" value="2000" min="10" step="100"></div>
       <div><label for="${id}-c">Hằng số c</label><input id="${id}-c" type="number" value="1.4" step="0.1" min="0"></div></div>
-    <div id="${id}-mm"><label for="${id}-d">Độ sâu (trống = hết cây, chỉ dùng cho 3×3)</label><input id="${id}-d" type="number" min="1" placeholder="hết cây"></div>`;
+    <div class="row" id="${id}-mo"><div><label for="${id}-r">Mô phỏng (m,n,k)</label><select id="${id}-r">
+        <option value="random">random</option><option value="heuristic">heuristic</option>
+        <option value="pattern">pattern</option><option value="value">hàm giá trị</option></select></div>
+      <div><label for="${id}-f">Chọn nước cuối</label><select id="${id}-f"><option value="max_n">max N</option><option value="max_wn">max W/N</option></select></div></div>
+    <div id="${id}-mm"><label for="${id}-d">Độ sâu (trống = hết cây, chỉ dùng cho 3×3)</label><input id="${id}-d" type="number" min="1" placeholder="hết cây">
+      <label style="display:flex;gap:6px;align-items:center"><input id="${id}-q" type="checkbox" style="width:auto"> Quiescence (cờ tướng)</label></div>`;
   const sel = $(`#${id}-t`);
   if (def && (def === "human" || MODS[def])) sel.value = def;
-  const sync = () => { $(`#${id}-mc`).hidden = !["mcts","fast_mcts"].includes(sel.value);
+  const sync = () => { $(`#${id}-mc`).hidden = $(`#${id}-mo`).hidden = !["mcts","fast_mcts"].includes(sel.value);
                        $(`#${id}-mm`).hidden = !["minimax","alphabeta"].includes(sel.value); };
   sel.onchange = () => { sync(); el.dispatchEvent(new Event("change")); };
   sync();
-  return () => ({type: sel.value, iterations: +$(`#${id}-it`).value, c: +$(`#${id}-c`).value, depth: $(`#${id}-d`).value || null});
+  return () => ({type: sel.value, iterations: +$(`#${id}-it`).value, c: +$(`#${id}-c`).value, depth: $(`#${id}-d`).value || null,
+                 rollout: $(`#${id}-r`).value, final: $(`#${id}-f`).value, quiescence: $(`#${id}-q`).checked});
 }
 
 /* ---------- chơi ---------- */

@@ -7,4 +7,38 @@
 %       cờ EXACT / LOWER / UPPER, đổi điểm thắng theo ply khi lưu
 %   (5) Cắt độ sâu trên 9x9: hàm lượng giá cửa sổ k ô (Thảo Hương, #12)
 % Hình/bảng: Alg. Alpha-Beta; bảng số nút E1 nằm ở Results
-TODO: Minimax and Alpha-Beta.
+\textbf{Minimax} searches the game tree with both players choosing their
+best move; values are seen from the agent at the root. A finished game is
+worth $\pm(\mathit{WIN}-p)$ with $\mathit{WIN}=1000$ and $p$ the ply at
+which it ends, so that a faster win and a slower loss are preferred. On
+boards that cannot be searched to the end, the search stops at depth $d$
+and returns the evaluation of the position.
+
+\textbf{Alpha-Beta} keeps a window $(\alpha,\beta)$ of values that can
+still change the decision at the root and stops searching a node as soon
+as the window closes (fail-soft). It returns the Minimax value; with
+perfect move ordering it visits about $b^{d/2}$ instead of $b^d$
+nodes~\cite{knuth1975}. We order moves as follows: the best move stored for
+the position in the transposition table, then moves that win at once, then
+captures (in Xiangqi), then cells closer to the centre of the board. The
+\textbf{transposition table} maps a position (board and player to move) to
+its depth, value, best move and a flag that says whether the value is exact
+or only a lower or an upper bound. It is keyed by the position itself
+rather than by a Zobrist hash~\cite{zobrist1970}, so it has no collisions;
+win scores are stored relative to the node so that they stay correct when
+the same position is reached at another ply.
+
+\textbf{Evaluation.} On $(m,n,k)$ boards the evaluation counts every window
+of $k$ consecutive cells in the four directions. A window that contains $j$
+stones of one player and none of the other scores $4^{j-1}$ for that
+player; the evaluation is the difference $s$ between the two players,
+mapped into $(-1,1)$ as $s/(4^{k-1}+|s|)$.
+
+\textbf{Xiangqi.} The evaluation is the material balance (chariot 900,
+cannon 450, horse 400, advisor and elephant 200, soldier 100 or 200 after
+the river) plus 4 points per step that an attacking piece (chariot, horse,
+cannon, soldier) is closer to the enemy general, mapped into $(-1,1)$ by
+$\tanh(\cdot/1500)$. At the depth limit an optional quiescence search
+continues with captures only, up to 8 plies: the side to move may also
+``stand pat'' on the evaluation, and captures are tried most valuable
+victim first, least valuable attacker second (MVV-LVA).

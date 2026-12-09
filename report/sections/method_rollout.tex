@@ -4,4 +4,22 @@
 %   (2) Rollout heuristic: thắng ngay > chặn ngay > ngẫu nhiên gần quân
 %   (3) Rollout theo mẫu: điểm tấn công + phòng thủ của từng ô
 %   (4) Value function thay cho rollout; liên hệ value network~\cite{gelly2007,silver2016}
-TODO: Rollout policies.
+% Số liệu: results/rollouts.json (experiments/rollout_quality.py)
+The default simulation plays uniformly random moves to the end of the game
+(Numba kernel). Two informed policies, also compiled with Numba, restrict
+the candidates to empty cells next to a stone (any cell on an empty board)
+and first play a move that wins at once, otherwise one that blocks an
+immediate win of the opponent. Otherwise \texttt{heuristic} picks a
+candidate uniformly, while \texttt{pattern} samples it with probability
+proportional to $\sum 4^{j}$ over the windows of $k$ cells through the cell
+that contain $j$ stones of only one colour (own windows for attack,
+opponent windows for defence). On the empty $3\times3$ board, whose true
+value is a draw, 20{,}000 rollouts end in a draw in 12.7\% of the games for
+\texttt{random}, 58.7\% for \texttt{heuristic} and 67.4\% for
+\texttt{pattern}. Over all 4{,}520 non-terminal $3\times3$ positions the
+mean of 200 rollouts differs from the true value (win 1, draw 0.5, loss 0,
+from negamax) by 0.250 on average for \texttt{random}, 0.038 for
+\texttt{heuristic} and 0.034 for \texttt{pattern}, and falls on the correct
+side (win, draw or loss) in 58.7\%, 93.2\% and 94.4\% of the positions.
+Informed rollouts thus estimate positions more faithfully, at a higher cost
+per rollout (experiment E6).

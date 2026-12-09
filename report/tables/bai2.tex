@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Hot-pot kitchen: time from order to served dish (minutes) for 30 order streams of 40 orders per arrival rate; paired: share of orders cooked together with another.}
+\label{tab:bai2}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llrrrr}
+\toprule
+Rate & Policy & Mean & P95 & Max & Paired \\
+\midrule
+0.3/min & FIFO & 4.93 & 9 & 15 & 31\% \\
+ & SPT & 4.83 & 12 & 24 & 28\% \\
+ & A* & 4.63 & 10 & 20 & 29\% \\
+\midrule
+0.5/min & FIFO & 7.22 & 14 & 21 & 62\% \\
+ & SPT & 7.71 & 24 & 43 & 52\% \\
+ & A* & 6.43 & 16 & 36 & 59\% \\
+\midrule
+0.8/min & FIFO & 12.39 & 23 & 34 & 86\% \\
+ & SPT & 14.03 & 45 & 55 & 70\% \\
+ & A* & 10.96 & 32 & 46 & 82\% \\
+\bottomrule
+\end{tabular}
+\end{table}

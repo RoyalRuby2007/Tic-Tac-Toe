@@ -1,0 +1,84 @@
+{
+ "streams": {
+  "0.3": {
+   "FIFO": {
+    "mean_wait": 4.935,
+    "p95_wait": 9,
+    "max_wait": 15,
+    "paired_pct": 31.0,
+    "ms_per_decision": 0.0017228826429614278
+   },
+   "SPT": {
+    "mean_wait": 4.833333333333333,
+    "p95_wait": 12,
+    "max_wait": 24,
+    "paired_pct": 28.166666666666668,
+    "ms_per_decision": 0.002079068865128351
+   },
+   "A*": {
+    "mean_wait": 4.629166666666666,
+    "p95_wait": 10,
+    "max_wait": 20,
+    "paired_pct": 29.333333333333332,
+    "ms_per_decision": 0.008599669921977027
+   }
+  },
+  "0.5": {
+   "FIFO": {
+    "mean_wait": 7.219166666666666,
+    "p95_wait": 14,
+    "max_wait": 21,
+    "paired_pct": 61.833333333333336,
+    "ms_per_decision": 0.0017184909529368323
+   },
+   "SPT": {
+    "mean_wait": 7.705,
+    "p95_wait": 24,
+    "max_wait": 43,
+    "paired_pct": 52.5,
+    "ms_per_decision": 0.0023725536722315546
+   },
+   "A*": {
+    "mean_wait": 6.4325,
+    "p95_wait": 16,
+    "max_wait": 36,
+    "paired_pct": 58.833333333333336,
+    "ms_per_decision": 0.023903972845338774
+   }
+  },
+  "0.8": {
+   "FIFO": {
+    "mean_wait": 12.39,
+    "p95_wait": 23,
+    "max_wait": 34,
+    "paired_pct": 86.16666666666667,
+    "ms_per_decision": 0.0018433016107274355
+   },
+   "SPT": {
+    "mean_wait": 14.033333333333333,
+    "p95_wait": 45,
+    "max_wait": 55,
+    "paired_pct": 70.0,
+    "ms_per_decision": 0.0028517512820969435
+   },
+   "A*": {
+    "mean_wait": 10.955833333333333,
+    "p95_wait": 32,
+    "max_wait": 46,
+    "paired_pct": 81.66666666666667,
+    "ms_per_decision": 8.89825278309862
+   }
+  }
+ },
+ "optimality": {
+  "trials": 300,
+  "optimal": 300
+ },
+ "astar_ms": {
+  "6": 0.09314499999391046,
+  "8": 0.22202599998877304,
+  "10": 2.36479999998096,
+  "12": 18.458067000011624,
+  "14": 69.64765399999351
+ }
+}

@@ -1,8 +1,41 @@
 % Owner: Hoàng Gia
-% Dàn ý:
-%   (1) Trả lời RQ1-RQ5 (Introduction), mỗi câu dẫn số liệu từ Results
-%   (2) Vì sao chọn nước theo max N chứ không phải max W/N (E5)
-%   (3) Rollout heuristic là tiền thân của value network~\cite{gelly2007,silver2016}
-%   (4) Hạn chế (9x9 thay vì 15x15, số ván, tốc độ Python) và hướng phát triển
-%   (5) Kết luận
-TODO: Discussion and conclusion.
+\textbf{Answers.} RQ1: pruning, move ordering and a transposition table
+together solve $3\times3$ Tic-Tac-Toe in 1{,}910 nodes, 288 times fewer
+than Minimax. RQ2: our MCTS stops losing at Tic-Tac-Toe from 2{,}000
+iterations; 100 drawn games against Minimax at 1{,}000 iterations were not
+enough evidence, because the exhaustive strategy tree still found lost
+games. RQ3: on $9\times9$ the budget matters far more than $c$; $c=0.5$
+was best at every budget. RQ4: choosing the most visited child is sound
+once the counts differ; with too few iterations they tie, and $W/N$ should
+break the tie.
+
+\textbf{Knowledge in the simulation.} RQ5 has a two-sided answer.
+Informed rollouts estimate positions better (94\% of $3\times3$ positions
+on the correct side instead of 59\%) and win at equal iterations, but they
+are 18 to 54 times slower and lose at equal time. A static value function
+gives the knowledge without the cost: against the random-rollout
+reference it won 98 of 100 games at 1{,}000 iterations, and all 100 when
+given the time of 5{,}000 random-rollout iterations.
+The same holds for the prior of PUCT. This is the step from rollouts to
+value networks in Go~\cite{gelly2007,silver2016}, here with a hand-made
+evaluation instead of a learned one.
+
+\textbf{MCTS against Alpha-Beta.} RQ6: within the budgets we could afford,
+Alpha-Beta is stronger in both tactical games. On $9\times9$ depth-2
+Alpha-Beta beats random-rollout MCTS in at least 89 of 100 games even when
+MCTS has nearly ten times more time per move; only the value function makes MCTS
+competitive (13 wins and 25 draws). In Xiangqi, MCTS with 100 Python
+iterations loses 49 of 50 games to depth-1 Alpha-Beta with quiescence.
+Both games are decided by short forced sequences, which full-width search
+sees and random playouts miss.
+
+\textbf{Limitations.} We used $9\times9$ instead of $15\times15$, 50 to 100
+games per match (intervals of about $\pm0.1$), small Xiangqi budgets
+because the Python MCTS is slow, and a hand-tuned value function whose
+scale was chosen on 60 games. The A* scheduler is exact but exponential
+in the queue length. Natural next steps are a learned value function, a
+compiled Xiangqi kernel, and a bounded planning horizon for the kitchen.
+
+\textbf{Conclusion.} UCT is simple and, with enough iterations, plays
+small games perfectly. Its strength on larger tactical games depends less
+on the selection formula than on the knowledge put into the simulation.

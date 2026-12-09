@@ -1,9 +1,30 @@
 % Owner: Thảo Hương
-% Dàn ý:
-%   (1) Môi trường: Python 3.12+, Numba~\cite{lam2015}; CPU, RAM, hệ điều hành của máy đo
-%   (2) Arena: >= 100 ván mỗi cấu hình (đề yêu cầu >= 50), đổi người đi trước, khai
-%       cuộc ngẫu nhiên theo cặp, seed cố định (DECISIONS.md #5)
-%   (3) Đối thủ: Random, Minimax/Alpha-Beta (độ sâu), MCTS (iteration, c)
-%   (4) Độ đo: điểm = (thắng + 0.5 hoà) / số ván, kèm khoảng tin cậy 95%; số nút; thời gian
-%   (5) Bảng tham số E1-E6: c thuộc {0.5, 1.0, 1.4, 2.0}, iteration từ 100 tới 5000
-TODO: Experimental setup.
+\textbf{Implementation.} Everything is written in Python. The game kernels
+of $m,n,k$-games and the fast MCTS are compiled with Numba~\cite{lam2015};
+a plain Python MCTS with the same interface serves as a reference and is
+the one used for Xiangqi. Each table is produced by one script in
+\texttt{experiments/}, which writes the raw results to
+\texttt{results/*.json} and the \LaTeX{} table; 191 unit tests check the
+game rules (including Xiangqi perft counts), the agents and the
+experiment scripts.
+
+\textbf{Matches.} Two agents play $n$ games, alternating colours: in game
+$i$ agent A plays X when $i$ is even. With a random opening of $p$ plies,
+each pair of games $(2i,2i{+}1)$ starts from the same opening, so both
+agents play both sides of it. Every game gives each agent its own seed
+derived from the match seed and $i$, so a match is reproduced exactly,
+whether it is run sequentially or in parallel. We use $n=100$ games for
+the $m,n,k$ experiments and $n=50$ for Xiangqi, where a game with MCTS takes up to
+89\,s.
+
+\textbf{Opponents and metrics.} The opponents are a uniform random player,
+Minimax or Alpha-Beta at a fixed depth, and MCTS with a given number of
+iterations $n$ and exploration constant $c$ ($c=1.4$ unless stated). We
+report wins, draws and losses (W--D--L) and the score
+$(W+0.5D)/n$ with the 95\% interval $\pm1.96\,s/\sqrt n$, where $s$ is the
+standard deviation of the per-game score. Search effort is the number of
+nodes (E1) or iterations; time is wall-clock time per move on one core.
+\input{tables/machine}
+Times in the Xiangqi, rollout, E6, E7 and scheduling tables were measured
+on the machine in Table~\ref{tab:machine}. E1 was timed in a separate run
+on another machine, so its times are compared only within E1.

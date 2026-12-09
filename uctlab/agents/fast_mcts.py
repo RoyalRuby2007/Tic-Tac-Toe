@@ -10,12 +10,46 @@ import time
 import numpy as np
 from numba import njit
 
-from ..games.mnk_kernels import ROLLOUT_IDS, is_winning_move, seed_numba, simulate
+from ..games.mnk_kernels import (ROLLOUT_IDS, is_winning_move, pattern_weight,
+                                 seed_numba, simulate)
+from ..value_fn import SCALE, leaf_value
 from .base import Agent
 from .mcts import DEFAULTS, pick
 
 
 ONGOING = -1
+VALUE = 3     # "rollout" dac biet: khong choi tiep, hoi ham gia tri (E6, value_fn.py)
+
+# Cong thuc Selection (bonus). Q = W/N, Np = N cua nut cha.
+UCB1, NO_SQRT, NO_LN, TUNED, PUCT, RAVE = 0, 1, 2, 3, 4, 5
+FORMULA_ID = {"ucb1": UCB1, "no_sqrt": NO_SQRT, "no_ln": NO_LN,
+              "tuned": TUNED, "puct": PUCT, "rave": RAVE}
+RAVE_K = 1000.0   # k cua Gelly & Silver (2011): N cha = k thi beta = 1/2
+
+
+@njit(cache=True)
+def index(formula, c, n_parent, n, w, w2, prior, an, aw):
+    """Diem Selection cua mot con (con lon nhat duoc chon).
+    n, w: N, W cua con; w2: tong binh phuong phan thuong (TUNED);
+    prior: P (PUCT); an, aw: N, W kieu AMAF (RAVE)."""
+    q = w / n
+    if formula == UCB1:        # Q + c sqrt(ln Np / N)
+        return q + c * np.sqrt(np.log(n_parent) / n)
+    if formula == NO_SQRT:     # Q + c ln Np / N
+        return q + c * np.log(n_parent) / n
+    if formula == NO_LN:       # Q + c sqrt(Np / N)
+        return q + c * np.sqrt(n_parent / n)
+    if formula == TUNED:       # UCB1-Tuned (Auer va cs. 2002), khong dung c
+        log_n = np.log(n_parent)
+        v = w2 / n - q * q + np.sqrt(2.0 * log_n / n)
+        return q + np.sqrt(log_n / n * min(0.25, v))
+    if formula == PUCT:        # Q + c P sqrt(Np) / (1 + N)  (AlphaGo Zero)
+        return q + c * prior * np.sqrt(n_parent) / (1.0 + n)
+    # RAVE: (1-b) Q + b Q_amaf + c sqrt(ln Np / N),  b = sqrt(k / (3 Np + k))
+    if an > 0:
+        b = np.sqrt(RAVE_K / (3.0 * n_parent + RAVE_K))
+        q = (1.0 - b) * q + b * aw / an
+    return q + c * np.sqrt(np.log(n_parent) / n)
 
 
 @njit(cache=True)
@@ -43,8 +77,11 @@ def pick_untried(board, node, first, sibling, move, used, free):
 
 
 @njit(cache=True)
-def search(root_board, k, player, iterations, c, policy_id=0):
-    """Trả các nước ở gốc cùng số lượt thăm N và tổng thưởng W."""
+def search(root_board, k, player, iterations, c, policy_id=0, scale=SCALE,
+           formula=UCB1):
+    """Trả các nước ở gốc cùng số lượt thăm N và tổng thưởng W.
+    policy_id: 0, 1, 2 = rollout của mnk_kernels; VALUE = hàm giá trị (E6).
+    formula: công thức Selection (UCB1, NO_SQRT, ... ở trên)."""
     rows, cols = root_board.shape
     cells = rows * cols
     cap = iterations + 1
@@ -62,6 +99,11 @@ def search(root_board, k, player, iterations, c, policy_id=0):
     result = np.full(cap, ONGOING, np.int64)
     N = np.zeros(cap, np.float64)
     W = np.zeros(cap, np.float64)
+    W2 = np.zeros(cap, np.float64)       # tong binh phuong phan thuong (TUNED)
+    prior = np.zeros(cap, np.float64)    # P cua nut (PUCT)
+    psum = np.full(cap, -1.0)            # tong (diem mau + 1) o nut; -1 = chua tinh
+    AN = np.zeros(cap, np.float64)       # N, W kieu AMAF (RAVE)
+    AW = np.zeros(cap, np.float64)
 
     empty0 = 0
     for cell in range(cells):
@@ -83,13 +125,13 @@ def search(root_board, k, player, iterations, c, policy_id=0):
 
         # 1. Selection
         while n_kids[node] == n_legal[node] and n_kids[node] > 0:
-            log_n = np.log(N[node])
             best = -1
             best_value = -1.0
             child = first[node]
 
             while child != -1:
-                value = W[child] / N[child] + c * np.sqrt(log_n / N[child])
+                value = index(formula, c, N[node], N[child], W[child], W2[child],
+                              prior[child], AN[child], AW[child])
 
                 if value > best_value:
                     best_value = value
@@ -107,6 +149,15 @@ def search(root_board, k, player, iterations, c, policy_id=0):
             mv = pick_untried(board, node, first, sibling, move, used, free)
             p = 3 - mover[node]
             row, col = mv // cols, mv % cols
+            if formula == PUCT:
+                # P ti le voi (pattern_weight + 1) cua Thao Huong; +1 de o nao cung P > 0
+                if psum[node] < 0.0:             # lan dau mo rong `node`
+                    psum[node] = 0.0
+                    for cell in range(cells):
+                        if board[cell // cols, cell % cols] == 0:
+                            psum[node] += pattern_weight(board, cell // cols,
+                                                         cell % cols, k, p) + 1.0
+                prior_mv = (pattern_weight(board, row, col, k, p) + 1.0) / psum[node]
             board[row, col] = p
             empty -= 1
 
@@ -115,6 +166,8 @@ def search(root_board, k, player, iterations, c, policy_id=0):
             move[child] = mv
             parent[child] = node
             mover[child] = p
+            if formula == PUCT:
+                prior[child] = prior_mv
 
             if is_winning_move(board, row, col, k):
                 result[child] = p
@@ -132,21 +185,35 @@ def search(root_board, k, player, iterations, c, policy_id=0):
             n_kids[node] += 1
             node = child
 
-        # 3. Simulation
+        # 3. Simulation -> z = diem cua X (nguoi 1): X thang 1, hoa 0.5, O thang 0
         if result[node] != ONGOING:
             winner = result[node]
+            z = 0.5 if winner == 0 else (1.0 if winner == 1 else 0.0)
+        elif policy_id == VALUE:
+            p = 3 - mover[node]                    # nguoi den luot o la
+            v = leaf_value(board, k, p, scale)     # diem cua p trong [0, 1]
+            z = v if p == 1 else 1.0 - v
         else:
             winner = simulate(board, k, 3 - mover[node], policy_id)
+            z = 0.5 if winner == 0 else (1.0 if winner == 1 else 0.0)
 
-        # 4. Backpropagation
+        # 4. Backpropagation: W theo goc nhin mover cua tung nut
         while node != -1:
+            r = z if mover[node] == 1 else 1.0 - z
             N[node] += 1.0
-
-            if winner == 0:
-                W[node] += 0.5
-            elif winner == mover[node]:
-                W[node] += 1.0
-
+            W[node] += r
+            W2[node] += r * r
+            if formula == RAVE:
+                # AMAF: con `ch` cua nut tren duong di duoc cong neu nguoi
+                # mover[ch] da dat quan vao o move[ch] o bat ky luc nao sau do
+                # trong vong nay (ban co cuoi vong cho biet dieu do).
+                ch = first[node]
+                while ch != -1:
+                    mv = move[ch]
+                    if board[mv // cols, mv % cols] == mover[ch]:
+                        AN[ch] += 1.0
+                        AW[ch] += z if mover[ch] == 1 else 1.0 - z
+                    ch = sibling[ch]
             node = parent[node]
 
     moves = np.empty(n_kids[0], np.int64)
@@ -182,8 +249,9 @@ class Root:
         self.children = children
 
 
-FAST_FORMULAS = ("ucb1",)
-FAST_ROLLOUTS = tuple(ROLLOUT_IDS)
+FAST_FORMULAS = tuple(FORMULA_ID)        # "ucb1", ... (bonus)
+FAST_ROLLOUTS = tuple(ROLLOUT_IDS) + ("value",)     # + ham gia tri (E6)
+POLICY_ID = {**ROLLOUT_IDS, "value": VALUE}
 FAST_FINALS = ("max_n", "max_wn")
 FAST_SOLVERS = (False,)
 
@@ -199,9 +267,9 @@ class FastMCTSAgent(Agent):
         self.seed = seed
         self.calls = 0
 
-        pick(FAST_FORMULAS, "formula", formula)
+        self.formula = FORMULA_ID[pick(FAST_FORMULAS, "formula", formula)]
         pick(FAST_ROLLOUTS, "rollout", rollout)
-        self.policy_id = ROLLOUT_IDS[rollout]
+        self.policy_id = POLICY_ID[rollout]
         self.final = pick(FAST_FINALS, "final", final)
         pick(FAST_SOLVERS, "solver", solver)
 
@@ -236,6 +304,8 @@ class FastMCTSAgent(Agent):
             self.iterations,
             float(self.c),
             self.policy_id,
+            SCALE,
+            self.formula,
         )
 
         if self.final == "max_n":

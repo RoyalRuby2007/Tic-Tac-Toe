@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\caption{UCT variants (FastMCTS, 1000 iterations) against FastMCTS(UCB1, $c=1.4$, 1000) on $9\times9$, $k=5$; 100 games, colours alternated; $\pm$ is the 95\% interval. UCB1-Tuned has no $c$.}
+\label{tab:b2}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrcc}
+\toprule
+Formula & it./s & $c=0.5$ & $c=1.4$ \\
+\midrule
+UCB1 & 259{,}852 & 0.56 $\pm$ 0.10 & 0.39 $\pm$ 0.10 \\
+no $\sqrt{\cdot}$ & 255{,}379 & 0.65 $\pm$ 0.09 & 0.46 $\pm$ 0.10 \\
+no $\ln$ & 251{,}264 & 0.35 $\pm$ 0.09 & 0.19 $\pm$ 0.08 \\
+UCB1-Tuned & 250{,}677 & -- & 0.56 $\pm$ 0.10 \\
+PUCT & 162{,}361 & 0.95 $\pm$ 0.04 & 1.00 $\pm$ 0.00 \\
+UCT-RAVE & 184{,}169 & 0.89 $\pm$ 0.06 & 0.80 $\pm$ 0.08 \\
+\bottomrule
+\end{tabular}
+\end{table}

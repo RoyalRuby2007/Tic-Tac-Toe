@@ -1,0 +1,32 @@
+[
+ {
+  "scale": 2.0,
+  "wins": 44,
+  "draws": 0,
+  "losses": 16
+ },
+ {
+  "scale": 4.0,
+  "wins": 49,
+  "draws": 0,
+  "losses": 11
+ },
+ {
+  "scale": 16.0,
+  "wins": 50,
+  "draws": 0,
+  "losses": 10
+ },
+ {
+  "scale": 64.0,
+  "wins": 55,
+  "draws": 0,
+  "losses": 5
+ },
+ {
+  "scale": 256.0,
+  "wins": 56,
+  "draws": 0,
+  "losses": 4
+ }
+]

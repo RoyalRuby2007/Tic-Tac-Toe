@@ -1,0 +1,84 @@
+{
+ "rates": {
+  "random": 262648.72911325854,
+  "heuristic": 14668.79977476328,
+  "pattern": 4835.447308195378,
+  "value": 409032.96037007595
+ },
+ "same_iter": {
+  "random": {
+   "iterations": 1000,
+   "wins": 47,
+   "draws": 0,
+   "losses": 53,
+   "score": 0.47,
+   "ci": 0.09831625737713201,
+   "ms_per_move": 3.807366604727728
+  },
+  "heuristic": {
+   "iterations": 1000,
+   "wins": 64,
+   "draws": 0,
+   "losses": 36,
+   "score": 0.64,
+   "ci": 0.09455395765958667,
+   "ms_per_move": 68.17190331552791
+  },
+  "pattern": {
+   "iterations": 1000,
+   "wins": 80,
+   "draws": 0,
+   "losses": 20,
+   "score": 0.8,
+   "ci": 0.07879496471632223,
+   "ms_per_move": 206.8061000902948
+  },
+  "value": {
+   "iterations": 1000,
+   "wins": 98,
+   "draws": 0,
+   "losses": 2,
+   "score": 0.98,
+   "ci": 0.02757823765071278,
+   "ms_per_move": 2.4447907549925603
+  }
+ },
+ "same_time": {
+  "random": {
+   "iterations": 5000,
+   "wins": 91,
+   "draws": 0,
+   "losses": 9,
+   "score": 0.91,
+   "ci": 0.05637420428787362,
+   "ms_per_move": 20.10157902596339
+  },
+  "heuristic": {
+   "iterations": 212,
+   "wins": 29,
+   "draws": 0,
+   "losses": 71,
+   "score": 0.29,
+   "ci": 0.08938541222812546,
+   "ms_per_move": 18.370480478307115
+  },
+  "pattern": {
+   "iterations": 86,
+   "wins": 8,
+   "draws": 0,
+   "losses": 92,
+   "score": 0.08,
+   "ci": 0.05344134517148098,
+   "ms_per_move": 22.372848505964456
+  },
+  "value": {
+   "iterations": 6935,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "score": 1.0,
+   "ci": 0.0,
+   "ms_per_move": 20.942310019065467
+  }
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "rates": {
+  "ucb1": 259851.988783681,
+  "no_sqrt": 255378.85977370164,
+  "no_ln": 251263.5778362079,
+  "tuned": 250676.63525207434,
+  "puct": 162360.83807338504,
+  "rave": 184168.6337270822
+ },
+ "matches": [
+  {
+   "formula": "ucb1",
+   "c": 0.5,
+   "wins": 56,
+   "draws": 0,
+   "losses": 44,
+   "score": 0.56,
+   "ci": 0.09778197970769233
+  },
+  {
+   "formula": "ucb1",
+   "c": 1.4,
+   "wins": 39,
+   "draws": 0,
+   "losses": 61,
+   "score": 0.39,
+   "ci": 0.09608059748003867
+  },
+  {
+   "formula": "no_sqrt",
+   "c": 0.5,
+   "wins": 65,
+   "draws": 0,
+   "losses": 35,
+   "score": 0.65,
+   "ci": 0.09395700714645604
+  },
+  {
+   "formula": "no_sqrt",
+   "c": 1.4,
+   "wins": 46,
+   "draws": 0,
+   "losses": 54,
+   "score": 0.46,
+   "ci": 0.09817802012855849
+  },
+  {
+   "formula": "no_ln",
+   "c": 0.5,
+   "wins": 35,
+   "draws": 0,
+   "losses": 65,
+   "score": 0.35,
+   "ci": 0.09395700714645604
+  },
+  {
+   "formula": "no_ln",
+   "c": 1.4,
+   "wins": 19,
+   "draws": 0,
+   "losses": 81,
+   "score": 0.19,
+   "ci": 0.07727833990311787
+  },
+  {
+   "formula": "tuned",
+   "c": 1.4,
+   "wins": 56,
+   "draws": 0,
+   "losses": 44,
+   "score": 0.56,
+   "ci": 0.09778197970769233
+  },
+  {
+   "formula": "puct",
+   "c": 0.5,
+   "wins": 95,
+   "draws": 0,
+   "losses": 5,
+   "score": 0.95,
+   "ci": 0.0429324110572877
+  },
+  {
+   "formula": "puct",
+   "c": 1.4,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "score": 1.0,
+   "ci": 0.0
+  },
+  {
+   "formula": "rave",
+   "c": 0.5,
+   "wins": 89,
+   "draws": 0,
+   "losses": 11,
+   "score": 0.89,
+   "ci": 0.061635343396103145
+  },
+  {
+   "formula": "rave",
+   "c": 1.4,
+   "wins": 80,
+   "draws": 0,
+   "losses": 20,
+   "score": 0.8,
+   "ci": 0.07879496471632223
+  }
+ ]
+}

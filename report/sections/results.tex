@@ -91,6 +91,63 @@ tied in only 2 positions and the two rules pick different moves in 1 of
 60. So max $N$ is no worse once the budget is large enough for the counts
 to differ; below that, ties should be broken by $W/N$.
 
+\subsection{E6: Better Rollouts or No Rollouts}
+% Owner: Hoàng Gia + Thảo Hương. Số liệu: results/e6_value.json (experiments/e6_value.py)
+\input{tables/e6}
+Table~\ref{tab:e6} compares the simulation step. With the same 1{,}000
+iterations, better playouts win more: 0.47 for random, 0.64 for heuristic
+and 0.80 for pattern rollouts. But they are 18 and 54 times slower
+(14{,}669 and 4{,}835 iterations per second against 262{,}649). Given the
+time that random rollouts need for 5{,}000 iterations (about 20\,ms per
+move), heuristic and pattern rollouts get only 212 and 86 iterations and
+score 0.29 and 0.08, while random scores 0.91. The value function wins
+on both counts: it scores 0.98 with 1{,}000 iterations and is 1.6 times
+faster than a random rollout, because it reads the board once instead of
+playing to the end; in the same time it runs 6{,}935 iterations and wins
+all 100 games.
+
+\subsection{Variants of the Selection Rule}
+% Owner: Hoàng Gia. Số liệu: results/b1_bandit.json, results/b2_uct_variants.json
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/b1_bandit}
+\caption{Pseudo-regret on two Bernoulli bandits (easy: arms 0.9, 0.6;
+hard: 0.55 and nine arms of 0.45), mean of 100 runs, log time axis.}
+\label{fig:b1}
+\end{figure}
+\input{tables/b2}
+Fig.~\ref{fig:b1} tests the two parts of UCB1 on bandits. Without the
+logarithm the bonus $\sqrt{2t/n}$ keeps growing, so every arm is played a
+constant fraction of the time and the regret grows linearly (12{,}782
+after $10^5$ plays on the easy problem, against 70 for UCB1). Without the
+square root the bonus shrinks faster and the regret is lower (24 and 211
+against 70 and 1{,}532); UCB1-Tuned, which scales the bonus by the
+observed variance, is best on the easy problem (9.3). UCB1 stays below its
+proven bound (308 and 8{,}293). In the tree (Table~\ref{tab:b2}) the
+order is the same: dropping the logarithm is worst (0.35 and 0.19),
+dropping the square root is slightly better than UCB1 (0.65 against 0.56
+at $c=0.5$), and the gaps between UCB1, no square root and UCB1-Tuned are
+within the 95\% intervals. The two rules that add knowledge win clearly:
+PUCT, whose prior comes from the pattern score, scores 0.95 and 1.00 even
+though it runs 38\% fewer iterations per second, and RAVE scores 0.89 and
+0.80.
+
+\subsection{E7: MCTS against Alpha-Beta on $9\times9$}
+% Owner: Hoàng Gia. Số liệu: results/e7_gomoku_wdl.json (experiments/e7_gomoku_wdl.py)
+\input{tables/e7}
+Table~\ref{tab:e7} gives the win--draw--loss record of MCTS against the
+classical players. Every MCTS wins 99 to 100 of 100 games against Random,
+but with random rollouts it wins at most 1 of 100 games against depth-2
+Alpha-Beta, even with 20{,}000 iterations (about 74\,ms per move against
+7.6\,ms). Pattern rollouts do not help at equal iterations: 0 wins against
+both depths. The value function does: with 5{,}000 iterations (15\,ms per
+move) MCTS takes 13 wins and 25 draws from depth 2 and 30 wins from
+depth 3. All MCTS agents do better against depth 3 than against depth 2.
+This is not a defect of our depth-3 search: in a direct match depth 3
+scores only 29--30--41 against depth 2. We suspect that the window
+evaluation is too optimistic at odd depth, where the leaves follow one's
+own move, but we did not test this.
+
 \subsection{Xiangqi: MCTS against Alpha-Beta}
 % Owner: Tiến Thành. Số liệu: results/xq_*.json (experiments/xiangqi_match.py)
 \input{tables/xiangqi}
